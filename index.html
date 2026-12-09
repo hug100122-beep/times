@@ -294,7 +294,7 @@
             padding: 24px;
             border-radius: 16px;
             width: 100%;
-            max-width: 320px;
+            max-width: 340px;
             text-align: center;
             box-shadow: 0 20px 40px rgba(110, 75, 50, 0.22);
             transform: scale(0.95);
@@ -405,8 +405,38 @@
             font-weight: bold;
         }
 
+        /* 圖片預覽彈窗樣式 */
+        .preview-img-wrap {
+            background: #FBF6EC;
+            padding: 8px;
+            border-radius: 10px;
+            margin: 12px 0;
+            border: 1px solid #EADCC8;
+        }
+
+        .preview-img-wrap img {
+            max-width: 100%;
+            max-height: 50vh;
+            width: auto;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+            -webkit-touch-callout: default; /* 允許 iOS 長按存圖 */
+            user-select: auto;
+        }
+
+        .preview-tip {
+            font-size: 13px !important;
+            color: var(--primary-text) !important;
+            background: #FBF6EC;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px !important;
+        }
+
         .modal-buttons {
-            margin-top: 20px;
+            margin-top: 16px;
             display: flex;
             justify-content: space-between;
             gap: 10px;
@@ -425,6 +455,7 @@
         }
 
         .btn-confirm { background: var(--accent-color); color: white; }
+        .btn-primary-dark { background: var(--primary-text); color: white; }
         .btn-danger-confirm { background: var(--danger-color); color: white; }
         .btn-cancel { background: #F2EAE0; color: var(--secondary-text); }
         .btn-restore { background: #A3856C; color: white; } /* 復原按鈕顏色 */
@@ -482,13 +513,11 @@
             <div class="edit-slot-container">
                 <div class="edit-slot-row">
                     <label>時間</label>
-                    <!-- 使用 time 類型 -->
                     <input type="time" id="editSlotInput">
                 </div>
             </div>
             
             <div class="modal-buttons">
-                <!-- 按鈕將由 JS 動態更新 (刪除或復原) -->
                 <button class="btn btn-danger-confirm" id="btnActionDelete" onclick="actionToggleDelete()">刪除</button>
                 <button class="btn btn-confirm" onclick="actionSaveEdit()">儲存修改</button>
             </div>
@@ -509,6 +538,24 @@
             <div class="modal-buttons">
                 <button class="btn btn-cancel" onclick="closeRestoreModal()">取消</button>
                 <button class="btn btn-confirm" onclick="confirmRestore()">確定新增</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 圖片預覽與儲存視窗 (解決手機下載看不到問題) -->
+    <div class="modal-overlay" id="imagePreviewModal">
+        <div class="modal-box">
+            <h3>圖片已產生 🍮</h3>
+            <p class="preview-tip">📱 手機請直接「<strong>長按下方圖片</strong>」儲存到相簿，或點下方按鈕！</p>
+            <div class="preview-img-wrap">
+                <img id="generatedPreviewImg" src="" alt="2027預約表預覽">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary-dark" id="btnShareImg" style="display: none;" onclick="shareGeneratedImage()">分享／存相簿</button>
+                <button class="btn btn-confirm" onclick="triggerDirectDownload()">下載檔案</button>
+            </div>
+            <div style="margin-top: 10px;">
+                <button class="btn btn-cancel" style="width: 100%;" onclick="closeImagePreviewModal()">關閉</button>
             </div>
         </div>
     </div>
@@ -546,6 +593,11 @@
         let currentSlotRef = null;     // 用於 slotActionModal (單一時段) {month, day, index}
         let pendingConfirmAction = null; 
 
+        // 暫存最新產生的圖片資料（供預覽、分享與下載使用）
+        let lastGeneratedBlob = null;
+        let lastGeneratedDataUrl = '';
+        let lastGeneratedFilename = '2027年預約表.png';
+
         function saveState() {
             try {
                 localStorage.setItem('booking2027_state', JSON.stringify(calendarState));
@@ -565,7 +617,7 @@
             }
         }
 
-        // 匯出當月預約表為圖片
+        // 產生當月預約表圖片並開啟預覽視窗（手機長按/分享存相簿最穩）
         async function downloadCalendarImage() {
             const btn = document.getElementById('btnDownloadImg');
             const captureArea = document.getElementById('captureArea');
@@ -581,7 +633,6 @@
             btn.disabled = true;
 
             try {
-                // 暫時捲動至頂部並替換下拉選單為純文字，確保截圖版面整齊
                 window.scrollTo(0, 0);
                 captureMonthText.innerText = selectedMonthText;
                 monthSelector.style.display = 'none';
@@ -595,15 +646,31 @@
                     useCORS: true
                 });
 
-                const link = document.createElement('a');
-                link.download = `2027年${selectedMonthText}預約表.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
+                lastGeneratedFilename = `2027年${selectedMonthText}預約表.png`;
+                lastGeneratedDataUrl = canvas.toDataURL('image/png');
+                lastGeneratedBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+
+                // 顯示在預覽視窗中
+                document.getElementById('generatedPreviewImg').src = lastGeneratedDataUrl;
+
+                // 檢查手機是否支援原生「分享／存相簿」功能
+                const shareBtn = document.getElementById('btnShareImg');
+                if (lastGeneratedBlob && navigator.canShare) {
+                    const testFile = new File([lastGeneratedBlob], lastGeneratedFilename, { type: 'image/png' });
+                    if (navigator.canShare({ files: [testFile] })) {
+                        shareBtn.style.display = 'inline-block';
+                    } else {
+                        shareBtn.style.display = 'none';
+                    }
+                } else {
+                    shareBtn.style.display = 'none';
+                }
+
+                showModal('imagePreviewModal');
             } catch (err) {
                 console.error('匯出圖片失敗:', err);
                 openConfirmModal("提示", "圖片產生失敗，請稍後再試一次。", false, null);
             } finally {
-                // 還原原本的下拉選單與按鈕狀態
                 monthSelector.style.display = 'inline-block';
                 captureMonthText.style.display = 'none';
                 header.style.position = 'sticky';
@@ -612,6 +679,47 @@
                 btn.innerText = originalText;
                 btn.disabled = false;
             }
+        }
+
+        // 手機原生分享／存入相簿（iOS / Android 皆適用）
+        async function shareGeneratedImage() {
+            if (!lastGeneratedBlob) return;
+            try {
+                const file = new File([lastGeneratedBlob], lastGeneratedFilename, { type: 'image/png' });
+                await navigator.share({
+                    files: [file],
+                    title: lastGeneratedFilename
+                });
+            } catch (err) {
+                // 使用者取消分享不需報錯
+                if (err.name !== 'AbortError') {
+                    console.error('分享失敗:', err);
+                }
+            }
+        }
+
+        // 直接下載檔案（電腦或 Android 瀏覽器適用）
+        function triggerDirectDownload() {
+            if (!lastGeneratedDataUrl) return;
+            const link = document.createElement('a');
+            link.download = lastGeneratedFilename;
+            if (lastGeneratedBlob) {
+                const blobUrl = URL.createObjectURL(lastGeneratedBlob);
+                link.href = blobUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            } else {
+                link.href = lastGeneratedDataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function closeImagePreviewModal() {
+            hideModal('imagePreviewModal');
         }
 
         window.onload = function() {
@@ -906,6 +1014,7 @@
                     if (this.id === 'confirmModal') closeConfirmModal();
                     if (this.id === 'slotActionModal') closeSlotActionModal();
                     if (this.id === 'restoreModal') closeRestoreModal();
+                    if (this.id === 'imagePreviewModal') closeImagePreviewModal();
                 }
             });
         });
