@@ -185,6 +185,25 @@
             gap: 4px;
         }
 
+        /* 左右滑動切換月份的過場動畫 */
+        @keyframes slideInFromRight {
+            from { opacity: 0.45; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInFromLeft {
+            from { opacity: 0.45; transform: translateX(-24px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .calendar-grid.slide-next {
+            animation: slideInFromRight 0.22s ease-out;
+        }
+
+        .calendar-grid.slide-prev {
+            animation: slideInFromLeft 0.22s ease-out;
+        }
+
         /* 日期格子 */
         .day-cell {
             background: var(--card-bg);
@@ -293,6 +312,143 @@
             z-index: 10;
         }
 
+        /* 可愛日曆狀態徽章容器（休 / 進修 / 紅包袋） */
+        .day-status-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            padding: 2px 1px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 5px 4px;
+            width: 88%;
+            max-width: 58px;
+            gap: 2px;
+            transition: transform 0.15s ease;
+        }
+
+        .status-badge:active {
+            transform: scale(0.94);
+        }
+
+        /* 可愛「休」徽章 */
+        .status-badge.status-rest {
+            background: #FFF1F3;
+            border: 1.5px dashed #E49AA6;
+            color: #C96272;
+        }
+
+        .status-badge.status-rest .status-label {
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: 1px;
+        }
+
+        /* 可愛「進修」徽章 */
+        .status-badge.status-study {
+            background: #FFF8E7;
+            border: 1.5px dashed #E0B86A;
+            color: #9C702B;
+        }
+
+        .status-badge.status-study .status-label {
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        /* 2月限定 可愛「紅包袋」樣式 */
+        .status-redpacket {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 52px;
+            transition: transform 0.15s ease;
+        }
+
+        .status-redpacket:active {
+            transform: scale(0.94);
+        }
+
+        .status-redpacket svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 日期狀態選擇彈窗按鈕網格 */
+        .status-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .status-choice-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 0.15s, border-color 0.2s, background-color 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .status-choice-btn:active {
+            transform: scale(0.96);
+        }
+
+        .status-choice-btn.choice-rest {
+            background: #FFF1F3;
+            border-color: #E8A8B3;
+            color: #C96272;
+        }
+
+        .status-choice-btn.choice-study {
+            background: #FFF8E7;
+            border-color: #E5C17A;
+            color: #9C702B;
+        }
+
+        .status-choice-btn.choice-redpacket {
+            background: #FFF2F0;
+            border-color: #E8948E;
+            color: #C9463E;
+        }
+
+        .status-choice-btn.choice-x {
+            background: var(--bg-color);
+            border-color: var(--border-color);
+            color: var(--danger-color);
+        }
+
+        .status-choice-icon {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         /* 下方備註文字 */
         .footer-note {
             margin-top: 12px;
@@ -354,6 +510,9 @@
             .header h2 { font-size: 1rem; }
             .date-number { font-size: 12px; }
             .inline-note-text { font-size: 10px; }
+            .status-badge.status-rest .status-label { font-size: 13px; }
+            .status-badge.status-study .status-label { font-size: 10px; }
+            .status-redpacket { width: 38px; height: 45px; }
         }
 
         /* 通用模態視窗 (Modal) */
@@ -818,6 +977,23 @@
         </div>
     </div>
 
+    <!-- 3.5. 點擊日期設定當日狀態視窗 (休 / 進修 / 紅包袋 / X) -->
+    <div class="modal-overlay" id="dayStatusModal">
+        <div class="modal-box">
+            <h3 id="dayStatusTitle">設定當日狀態</h3>
+            <p style="margin-bottom: 6px;">請選擇要顯示的可愛標記：</p>
+            <div class="status-picker-grid" id="statusPickerGrid">
+                <!-- JS 依月份動態生成 -->
+            </div>
+            <div id="statusRestoreRow" style="margin-bottom: 10px; display: none;">
+                <button class="btn btn-confirm" style="width: 100%;" onclick="switchToRestoreFromStatus()">恢復／新增預約時段</button>
+            </div>
+            <div>
+                <button class="btn btn-cancel" style="width: 100%;" onclick="closeDayStatusModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 4. 圖片預覽與拖曳裁切視窗 -->
     <div class="modal-overlay" id="imagePreviewModal">
         <div class="modal-box">
@@ -953,66 +1129,50 @@
         let calendarState = {};
         let notePositionByMonth = {};
         let currentEditingDate = null;
+        let currentStatusDate = null;
         let currentSlotRef = null;
         let pendingConfirmAction = null;
 
-        // 匯出與裁切狀態
+        // 可愛內嵌 SVG 圖示（相容 html2canvas 匯出高畫質圖片）
+        const CUTE_SVGS = {
+            rest: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.5 16.5H7.2C5.1 16.5 3.5 14.9 3.5 12.9C3.5 11.1 4.8 9.6 6.5 9.3C7.2 6.8 9.5 5 12.2 5C15.5 5 18.1 7.6 18.2 10.8C19.8 11.2 21 12.5 21 14.1C21 15.5 19.5 16.5 17.5 16.5Z" fill="#FFD6DC" stroke="#D87A89" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M9.5 12.5C10 13.1 10.8 13.1 11.3 12.5" stroke="#C96272" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M13.7 12.5C14.2 13.1 15 13.1 15.5 12.5" stroke="#C96272" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="8.5" cy="13.6" r="0.8" fill="#F49AA8"/>
+                <circle cx="16.5" cy="13.6" r="0.8" fill="#F49AA8"/>
+            </svg>`,
+            study: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 6.5C10.2 5.3 7.3 5 4.5 5.8V17.8C7.3 17 10.2 17.3 12 18.5C13.8 17.3 16.7 17 19.5 17.8V5.8C16.7 5 13.8 5.3 12 6.5Z" fill="#FFE8B6" stroke="#B68436" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M12 6.5V18.5" stroke="#B68436" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M19.5 3L20.1 4.4L21.5 5L20.1 5.6L19.5 7L18.9 5.6L17.5 5L18.9 4.4L19.5 3Z" fill="#E3A842"/>
+            </svg>`,
+            redpacket: `<svg viewBox="0 0 56 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="7" width="44" height="53" rx="9" fill="#E65853"/>
+                <rect x="9.5" y="10.5" width="37" height="46" rx="6.5" stroke="#F8C87A" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+                <path d="M6 16C6 11.0294 10.0294 7 15 7H41C45.9706 7 50 11.0294 50 16V20C43 29 35 32.5 28 32.5C21 32.5 13 29 6 20V16Z" fill="#D1423D"/>
+                <path d="M6 20C13 29 21 32.5 28 32.5C35 32.5 43 29 50 20" stroke="#FBD98B" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="28" cy="33" r="9.5" fill="#FBD98B" stroke="#E8A94A" stroke-width="1.5"/>
+                <text x="28" y="37.2" text-anchor="middle" fill="#C93832" font-size="11.5" font-weight="800" font-family="'Microsoft JhengHei','PingFang TC',sans-serif">福</text>
+                <circle cx="14" cy="48" r="1.8" fill="#FBD98B" opacity="0.85"/>
+                <circle cx="42" cy="48" r="1.8" fill="#FBD98B" opacity="0.85"/>
+                <path d="M50.5 4L51.4 6.1L53.5 7L51.4 7.9L50.5 10L49.6 7.9L47.5 7L49.6 6.1L50.5 4Z" fill="#F3B84E"/>
+                <path d="M6.5 42L7.2 43.6L8.8 44.3L7.2 45L6.5 46.6L5.8 45L4.2 44.3L5.8 43.6L6.5 42Z" fill="#F3B84E"/>
+            </svg>`
+        };
+
+        // 匯出與裁切狀態暫存
         let lastRawCanvas = null;
-        let lastGeneratedDataUrl = null;
+        let lastGeneratedDataUrl = '';
         let lastGeneratedBlob = null;
-        let lastGeneratedFilename = '2027預約表.png';
+        let lastGeneratedFilename = '2027年預約表.png';
         let cropRect = { x: 0, y: 0, w: 1, h: 1 };
         let isCropApplied = false;
-
-        // 判斷是否為週末或 2027 國定連假
-        function isHolidayDate(monthIndex, day) {
-            const dateObj = new Date(year, monthIndex, day);
-            const dayOfWeek = dateObj.getDay();
-            if (dayOfWeek === 0 || dayOfWeek === 6) return true;
-            return holidays2027.has(`${monthIndex}-${day}`);
-        }
-
-        // 依月份套用對應季節配色
-        function applySeasonTheme(monthIndex) {
-            let themeKey = 'strawberry';
-            if (monthIndex >= 5 && monthIndex <= 8) {
-                themeKey = 'babyBlue';
-            } else if (monthIndex >= 9) {
-                themeKey = 'maple';
-            }
-
-            const theme = SEASON_THEMES[themeKey];
-            const root = document.documentElement;
-            Object.entries(theme.vars).forEach(([prop, val]) => {
-                root.style.setProperty(prop, val);
-            });
-
-            // 同步更新系統狀態列顏色、Favicon 與下拉選單箭頭
-            const themeMeta = document.getElementById('themeColorMeta');
-            if (themeMeta) themeMeta.setAttribute('content', theme.vars['--bg-color']);
-
-            const favicon = document.getElementById('dynamicFavicon');
-            if (favicon) {
-                const encodedAccent = encodeURIComponent(theme.vars['--accent-color']);
-                favicon.setAttribute('href', `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22${encodedAccent}%22/></svg>`);
-            }
-
-            const selector = document.getElementById('monthSelector');
-            if (selector) {
-                const strokeColor = encodeURIComponent(theme.vars['--primary-text']);
-                selector.style.backgroundImage = `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${strokeColor}' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`;
-            }
-
-            const previewTitle = document.getElementById('previewModalTitle');
-            if (previewTitle) {
-                previewTitle.innerText = `預約表圖片已產生 ${theme.emoji}`;
-            }
-        }
 
         function saveState() {
             try {
                 localStorage.setItem('booking2027_state', JSON.stringify(calendarState));
-                localStorage.setItem('booking2027_note_pos', JSON.stringify(notePositionByMonth));
+                localStorage.setItem('booking2027_notePos', JSON.stringify(notePositionByMonth));
             } catch (e) {
                 console.error("儲存失敗:", e);
             }
@@ -1022,49 +1182,149 @@
             try {
                 const saved = localStorage.getItem('booking2027_state');
                 if (saved) calendarState = JSON.parse(saved);
-                const savedNotePos = localStorage.getItem('booking2027_note_pos');
+                const savedNotePos = localStorage.getItem('booking2027_notePos');
                 if (savedNotePos) notePositionByMonth = JSON.parse(savedNotePos);
             } catch (e) {
                 console.error("讀取失敗:", e);
             }
         }
 
-        // 計算指定月份的月初與月底空白格數
+        function isHolidayDate(month, day) {
+            const dayOfWeek = new Date(year, month, day).getDay();
+            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+            return isWeekend || holidays2027.has(`${month}-${day}`);
+        }
+
+        function getSeasonThemeKey(monthIndex) {
+            if (monthIndex <= 4) return 'strawberry'; // 1~5月 草莓粉
+            if (monthIndex <= 8) return 'babyBlue';   // 6~9月 寶寶藍
+            return 'maple';                           // 10~12月 楓葉色
+        }
+
+        function applySeasonTheme(monthIndex) {
+            const themeKey = getSeasonThemeKey(monthIndex);
+            const theme = SEASON_THEMES[themeKey];
+            const root = document.documentElement;
+
+            Object.entries(theme.vars).forEach(([prop, val]) => {
+                root.style.setProperty(prop, val);
+            });
+
+            const metaTheme = document.getElementById('themeColorMeta');
+            if (metaTheme) metaTheme.setAttribute('content', theme.vars['--bg-color']);
+
+            const favicon = document.getElementById('dynamicFavicon');
+            if (favicon) {
+                const encodedAccent = encodeURIComponent(theme.vars['--accent-color']);
+                favicon.setAttribute('href', `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22${encodedAccent}%22/></svg>`);
+            }
+
+            const selector = document.getElementById('monthSelector');
+            if (selector) {
+                const encodedStroke = encodeURIComponent(theme.vars['--primary-text']);
+                selector.style.backgroundImage = `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${encodedStroke}' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`;
+            }
+
+            const previewTitle = document.getElementById('previewModalTitle');
+            if (previewTitle) {
+                previewTitle.innerText = `預約表圖片已產生 ${theme.emoji}`;
+            }
+        }
+
+        function onMonthChange(slideDirection) {
+            const monthIndex = parseInt(document.getElementById('monthSelector').value);
+            applySeasonTheme(monthIndex);
+            renderCalendar(slideDirection);
+        }
+
+        function changeMonthBy(delta, direction) {
+            const selector = document.getElementById('monthSelector');
+            const current = parseInt(selector.value);
+            const next = current + delta;
+            if (next < 0 || next > 11) return;
+            selector.value = next;
+            onMonthChange(direction);
+        }
+
+        function isAnyModalOpen() {
+            return Array.from(document.querySelectorAll('.modal-overlay')).some(
+                el => el.classList.contains('active') || el.style.display === 'flex'
+            );
+        }
+
+        function initSwipeNavigation() {
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let isTracking = false;
+
+            document.addEventListener('touchstart', (e) => {
+                if (isAnyModalOpen() || e.touches.length !== 1) {
+                    isTracking = false;
+                    return;
+                }
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                isTracking = true;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                if (!isTracking || isAnyModalOpen() || !e.changedTouches.length) return;
+                isTracking = false;
+
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+
+                if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    if (dx < 0) {
+                        changeMonthBy(1, 'next');  // 往左滑：下個月
+                    } else {
+                        changeMonthBy(-1, 'prev'); // 往右滑：上個月
+                    }
+                }
+            }, { passive: true });
+
+            document.addEventListener('keydown', (e) => {
+                if (isAnyModalOpen()) return;
+                const tag = document.activeElement ? document.activeElement.tagName : '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                if (e.key === 'ArrowRight') changeMonthBy(1, 'next');
+                if (e.key === 'ArrowLeft') changeMonthBy(-1, 'prev');
+            });
+        }
+
         function getMonthEmptyCells(monthIndex) {
             const firstDay = new Date(year, monthIndex, 1);
             const lastDay = new Date(year, monthIndex + 1, 0);
             const startEmpty = firstDay.getDay();
-            const totalCells = startEmpty + lastDay.getDate();
-            const endEmpty = (7 - (totalCells % 7)) % 7;
-            return { startEmpty, endEmpty, daysInMonth: lastDay.getDate() };
+            const daysInMonth = lastDay.getDate();
+            const totalUsed = startEmpty + daysInMonth;
+            const endEmpty = (7 - (totalUsed % 7)) % 7;
+            return { startEmpty, endEmpty, daysInMonth };
         }
 
-        // 取得當月實際採用的備註位置
         function getEffectiveNotePosition(monthIndex) {
             const { startEmpty, endEmpty } = getMonthEmptyCells(monthIndex);
             const savedPos = notePositionByMonth[monthIndex];
-
             if (savedPos === 'end' && endEmpty >= 2) return 'end';
             if (savedPos === 'start' && startEmpty >= 2) return 'start';
             if (savedPos === 'bottom' || savedPos === 'hidden') return savedPos;
 
-            // 預設自動選擇：優先月底空白 >= 2 格，其次月初空白 >= 2 格，否則放下方
             if (endEmpty >= 2) return 'end';
             if (startEmpty >= 2) return 'start';
             return 'bottom';
         }
 
-        function onMonthChange() {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value);
-            applySeasonTheme(monthIndex);
-            renderCalendar();
-        }
-
-        function renderCalendar() {
+        function renderCalendar(slideDirection) {
             const monthIndex = parseInt(document.getElementById('monthSelector').value);
             const grid = document.getElementById('calendarGrid');
             const footerNote = document.getElementById('footerNote');
             grid.innerHTML = '';
+
+            grid.classList.remove('slide-next', 'slide-prev');
+            if (slideDirection === 'next' || slideDirection === 'prev') {
+                void grid.offsetWidth;
+                grid.classList.add(slideDirection === 'next' ? 'slide-next' : 'slide-prev');
+            }
 
             const { startEmpty, endEmpty, daysInMonth } = getMonthEmptyCells(monthIndex);
             const notePos = getEffectiveNotePosition(monthIndex);
@@ -1084,7 +1344,6 @@
                 }
             }
 
-            // 渲染當月所有日期
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateKey = `${monthIndex}-${d}`;
                 const cell = document.createElement('div');
@@ -1106,18 +1365,34 @@
                 dateNum.className = 'date-number';
                 if (isHoliday) dateNum.classList.add('weekend-date');
                 dateNum.innerText = d;
+                dateNum.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
+                cell.appendChild(dateNum);
 
                 if (dayState.type === 'x') {
-                    cell.appendChild(dateNum);
                     const xMark = document.createElement('div');
                     xMark.className = 'day-x';
                     xMark.innerText = 'X';
-                    xMark.onclick = (e) => { e.stopPropagation(); openRestoreModal(monthIndex, d); };
+                    xMark.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
                     cell.appendChild(xMark);
+                } else if (dayState.type === 'rest') {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'day-status-wrap';
+                    wrap.innerHTML = `<div class="status-badge status-rest">${CUTE_SVGS.rest}<span class="status-label">休</span></div>`;
+                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
+                    cell.appendChild(wrap);
+                } else if (dayState.type === 'study') {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'day-status-wrap';
+                    wrap.innerHTML = `<div class="status-badge status-study">${CUTE_SVGS.study}<span class="status-label">進修</span></div>`;
+                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
+                    cell.appendChild(wrap);
+                } else if (dayState.type === 'redpacket') {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'day-status-wrap';
+                    wrap.innerHTML = `<div class="status-redpacket" aria-label="過年紅包">${CUTE_SVGS.redpacket}</div>`;
+                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
+                    cell.appendChild(wrap);
                 } else {
-                    dateNum.onclick = (e) => { e.stopPropagation(); askMarkDayAsX(monthIndex, d); };
-                    cell.appendChild(dateNum);
-
                     dayState.data.forEach((slot, index) => {
                         const btn = document.createElement('div');
                         btn.className = 'time-slot ' + (slot.deleted ? 'deleted' : '');
@@ -1180,12 +1455,13 @@
         // --- 2. 單一時段操作視窗 (編輯 / 刪除 / 復原) ---
         function openSlotActionModal(month, day, index) {
             const dateKey = `${month}-${day}`;
-            if (!calendarState[dateKey]) {
+            if (!calendarState[dateKey] || !calendarState[dateKey].data) {
                 renderCalendar();
                 return;
             }
 
             const slot = calendarState[dateKey].data[index];
+            if (!slot) return;
             currentSlotRef = { month, day, index };
 
             let timeStr = slot.time;
@@ -1249,14 +1525,77 @@
             });
         }
 
-        // --- 3. 整日打叉與新增時段 ---
-        function askMarkDayAsX(month, day) {
-            openConfirmModal("取消當日", `將 ${day}日 標記為 'X'？`, true, () => {
-                const dateKey = `${month}-${day}`;
-                calendarState[dateKey] = { type: 'x' };
-                saveState();
-                renderCalendar();
+        // --- 3. 整日狀態設定（休 / 進修 / 紅包袋 / X）與新增時段 ---
+        function openDayStatusModal(month, day) {
+            currentStatusDate = { month, day };
+            const dateKey = `${month}-${day}`;
+            const dayState = calendarState[dateKey];
+            const isMarked = dayState && dayState.type !== 'slots';
+
+            document.getElementById('dayStatusTitle').innerText = `${month + 1}月${day}日 狀態設定`;
+
+            const grid = document.getElementById('statusPickerGrid');
+            grid.innerHTML = '';
+
+            // 固定選項：休、進修
+            const choices = [
+                { type: 'rest', cls: 'choice-rest', icon: CUTE_SVGS.rest, label: '休' },
+                { type: 'study', cls: 'choice-study', icon: CUTE_SVGS.study, label: '進修' }
+            ];
+
+            // 2月過年期間新增紅包袋選項
+            if (month === 1) {
+                choices.push({
+                    type: 'redpacket',
+                    cls: 'choice-redpacket',
+                    icon: `<div style="width:26px;height:30px;">${CUTE_SVGS.redpacket}</div>`,
+                    label: '過年紅包'
+                });
+            }
+
+            // 保留原本的 X 選項
+            choices.push({
+                type: 'x',
+                cls: 'choice-x',
+                icon: `<span style="font-size:22px;font-weight:800;line-height:1;">X</span>`,
+                label: '標記 X'
             });
+
+            choices.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = `status-choice-btn ${item.cls}`;
+                btn.innerHTML = `<span class="status-choice-icon">${item.icon}</span><span>${item.label}</span>`;
+                btn.onclick = () => setDayStatus(item.type);
+                grid.appendChild(btn);
+            });
+
+            // 若當日已被標記狀態，顯示「恢復／新增預約時段」按鈕
+            const restoreRow = document.getElementById('statusRestoreRow');
+            restoreRow.style.display = isMarked ? 'block' : 'none';
+
+            showModal('dayStatusModal');
+        }
+
+        function closeDayStatusModal() {
+            hideModal('dayStatusModal');
+        }
+
+        function setDayStatus(statusType) {
+            if (!currentStatusDate) return;
+            const dateKey = `${currentStatusDate.month}-${currentStatusDate.day}`;
+            calendarState[dateKey] = { type: statusType };
+            saveState();
+            closeDayStatusModal();
+            renderCalendar();
+        }
+
+        function switchToRestoreFromStatus() {
+            if (!currentStatusDate) return;
+            const { month, day } = currentStatusDate;
+            closeDayStatusModal();
+            setTimeout(() => {
+                openRestoreModal(month, day);
+            }, 260);
         }
 
         function openRestoreModal(month, day) {
@@ -1637,6 +1976,7 @@
                     if (this.id === 'confirmModal') closeConfirmModal();
                     if (this.id === 'slotActionModal') closeSlotActionModal();
                     if (this.id === 'restoreModal') closeRestoreModal();
+                    if (this.id === 'dayStatusModal') closeDayStatusModal();
                     if (this.id === 'imagePreviewModal') closeImagePreviewModal();
                 }
             });
@@ -1646,6 +1986,7 @@
         window.onload = function() {
             loadState();
             initCropEvents();
+            initSwipeNavigation();
 
             const selector = document.getElementById('monthSelector');
             const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
