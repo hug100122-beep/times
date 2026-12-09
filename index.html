@@ -39,12 +39,13 @@
         body {
             font-family: 'Noto Sans TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
-            padding: 10px 10px 24px 10px;
+            padding: max(10px, env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom)) 10px;
             background-color: var(--bg-color);
             color: var(--primary-text);
             transition: background-color 0.35s ease, color 0.35s ease;
             overflow-x: hidden;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         .app-wrapper {
@@ -94,8 +95,8 @@
         }
 
         select#monthSelector {
-            padding: 5px 10px;
-            font-size: 14px;
+            padding: 4px 8px;
+            font-size: 16px;
             font-weight: 700;
             border-radius: 8px;
             border: 1px solid var(--border-color);
@@ -125,6 +126,14 @@
 
         .btn-export:active {
             transform: scale(0.96);
+        }
+
+        /* 匯出圖片範圍容器 */
+        #captureArea {
+            background-color: var(--bg-color);
+            padding: 4px 2px 6px 2px;
+            border-radius: 16px;
+            transition: background-color 0.35s ease;
         }
 
         /* 可愛精簡上方橫幅（韓系軟萌無邊框插畫風，高度精簡不佔版面） */
@@ -436,7 +445,7 @@
             font-size: 11px;
             color: var(--secondary-text);
             margin-top: 8px;
-            opacity: 0.8;
+            opacity: 0.85;
         }
 
         @media (max-width: 390px) {
@@ -482,13 +491,14 @@
 
         .modal-box {
             background: #FFFFFF;
-            padding: 18px 18px 16px 18px;
+            padding: 18px 16px 16px 16px;
             border-radius: 18px;
             width: 100%;
             max-width: 340px;
             box-shadow: 0 18px 36px rgba(0, 0, 0, 0.2);
             border: 1.5px solid var(--border-color);
             position: relative;
+            overflow: hidden;
             animation: popIn 0.2s ease-out;
         }
 
@@ -636,21 +646,34 @@
             margin: 0;
         }
 
+        /* iPhone 防溢出輸入列 */
         .custom-slot-row {
             display: flex;
+            align-items: center;
             gap: 6px;
             margin-bottom: 12px;
+            width: 100%;
         }
 
         .custom-slot-input {
-            flex: 1;
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%;
             padding: 7px 10px;
             border-radius: 8px;
             border: 1px solid var(--border-color);
-            font-size: 13px;
+            font-size: 16px;
             color: var(--primary-text);
+            background-color: #FFFFFF;
             outline: none;
             font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .custom-slot-row .btn {
+            flex: 0 0 auto;
+            white-space: nowrap;
         }
 
         .modal-btn-row {
@@ -901,7 +924,7 @@
 
         <div class="custom-slot-row">
             <input type="text" id="customSlotInput" class="custom-slot-input" placeholder="自訂時間 (例 15:30)">
-            <button type="button" class="btn btn-secondary" style="flex:0 0 auto; padding:7px 12px;" onclick="addCustomCheckboxSlot()">加入</button>
+            <button type="button" class="btn btn-secondary" style="padding:7px 12px;" onclick="addCustomCheckboxSlot()">加入</button>
         </div>
 
         <div class="modal-btn-row">
@@ -911,7 +934,7 @@
     </div>
 </div>
 
-<!-- 2. 點擊單一時段：修改 / 劃掉 / 刪除彈窗 -->
+<!-- 2. 點擊單一時段：修改 / 刪除 / 劃掉彈窗 -->
 <div class="modal-overlay" id="slotActionModal">
     <div class="modal-box">
         <div class="modal-header">
@@ -921,12 +944,12 @@
 
         <div class="custom-slot-row">
             <input type="text" id="editSlotInput" class="custom-slot-input" placeholder="輸入時間 (例 14:00)">
-            <button type="button" class="btn btn-primary" style="flex:0 0 auto; padding:7px 14px;" onclick="actionSaveEdit()">修改</button>
+            <button type="button" class="btn btn-primary" style="padding:7px 14px;" onclick="actionSaveEdit()">修改</button>
         </div>
 
-        <div class="modal-btn-row" style="margin-bottom:8px;">
-            <button type="button" class="btn btn-secondary" id="toggleStrikeBtn" onclick="actionToggleDelete()">劃掉 (已約滿)</button>
+        <div class="modal-btn-row" style="margin-bottom:4px;">
             <button type="button" class="btn btn-danger" onclick="actionRemoveSlot()">刪除此時段</button>
+            <button type="button" class="btn btn-secondary" id="toggleStrikeBtn" onclick="actionToggleDelete()">劃掉 (已約滿)</button>
         </div>
     </div>
 </div>
@@ -1007,21 +1030,14 @@
     const CUTE_SVGS = {
         redpacket: `<svg width="38" height="40" viewBox="0 0 40 42" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g transform="rotate(-18 20 21)">
-                <!-- 紅包陰影 -->
                 <rect x="7.5" y="5.5" width="23" height="33" rx="3.5" fill="#7D5852" opacity="0.28"/>
-                <!-- 紅包主體 -->
                 <rect x="8.5" y="4" width="23" height="33" rx="3.5" fill="#F05449"/>
-                <!-- 底部封口弧線 -->
                 <path d="M9.8 36.4C15.2 34.2 24.8 34.2 30.2 36.4" stroke="#B8322A" stroke-width="1.5" stroke-linecap="round"/>
-                <!-- 上方圓弧信封蓋 -->
                 <path d="M8.5 7.5C8.5 5.567 10.067 4 12 4H28C29.933 4 31.5 5.567 31.5 7.5V11.2C27.2 16.2 12.8 16.2 8.5 11.2V7.5Z" fill="#F5665B"/>
                 <path d="M8.7 11.3C13 16.2 27 16.2 31.3 11.3" stroke="#B8322A" stroke-width="1.5" stroke-linecap="round"/>
-                <!-- 紅包外框 -->
                 <rect x="8.5" y="4" width="23" height="33" rx="3.5" stroke="#7A2B28" stroke-width="1.4"/>
-                <!-- 左上白色高光線條與小圓點 -->
                 <line x1="11.2" y1="6.4" x2="21.5" y2="6.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
                 <circle cx="24.2" cy="6.4" r="0.95" fill="#FFFFFF"/>
-                <!-- 金幣陰影與金色 $ 硬幣 -->
                 <circle cx="19.6" cy="15.8" r="5.6" fill="#B8322A" opacity="0.32"/>
                 <circle cx="20" cy="15.2" r="5.6" fill="#FFE05D" stroke="#D99B26" stroke-width="1.2"/>
                 <circle cx="20" cy="15.2" r="4.1" stroke="#F2B830" stroke-width="0.9"/>
@@ -1031,33 +1047,25 @@
         </svg>`,
         plane: `<svg width="42" height="36" viewBox="0 0 44 38" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g transform="rotate(-12 22 19)">
-                <!-- 後方小水平尾翼 -->
                 <path d="M6 19.5L2.5 22.5C1.8 23.1 2.2 24.3 3.2 24.2L8.5 23.2" fill="#E6EEF5" stroke="#2D2A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <!-- 上機翼 -->
                 <path d="M22 14.5L26 6.2C26.7 4.8 28.8 5.2 28.9 6.8L29.2 14.5" fill="#F2F6FA" stroke="#2D2A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <!-- 可愛卡通客機主體（機頭朝右） -->
                 <path d="M8.5 15.5L6.5 9.8C6.1 8.6 7.3 7.6 8.4 8.2L14.5 14.2C21 13.5 32.5 14.2 38.2 17.2C41.2 18.8 41.2 22.4 37.8 23.6C31.5 25.8 17.5 25.6 9.5 23.6C7 23 6.5 19.5 8.5 15.5Z" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.9" stroke-linejoin="round"/>
-                <!-- 粉色機身流線條紋 -->
                 <path d="M9.5 19.5C17 20.6 25.5 20.6 31.2 20" stroke="#F4A4B8" stroke-width="2.6" stroke-linecap="round"/>
-                <!-- 水藍色駕駛艙玻璃（朝右） -->
                 <path d="M28.2 15.8C32.5 16.2 36.8 17.3 38.8 18.8C39.4 19.3 39 20.3 38.2 20.4C34.5 20.8 30.2 20.4 27.6 19.4C26.7 19 26.8 15.7 28.2 15.8Z" fill="#9EE2F5" stroke="#2D2A2E" stroke-width="1.6" stroke-linejoin="round"/>
-                <!-- 可愛小機窗 -->
                 <rect x="14.5" y="16.4" width="3" height="2.8" rx="1.1" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.4"/>
                 <rect x="19.5" y="16.6" width="3" height="2.8" rx="1.1" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.4"/>
-                <!-- 前方下機翼與小引擎 -->
                 <path d="M22.5 22.2L15.2 31.2C14.1 32.5 15.6 34.2 17.2 33.4L27.8 24.4" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M18.2 28.5C19.2 29.8 21.8 29.5 22.8 28.2" stroke="#8C96A0" stroke-width="1.8" stroke-linecap="round"/>
             </g>
         </svg>`
     };
 
-    // 韓系軟萌無邊框（Lineless）1-12月專屬季節插畫（參考奶油星星小熊與纖細植物花卉風格）
+    // 韓系軟萌無邊框（Lineless）1-12月專屬季節插畫
     function getMonthCuteBanner(monthIndex, themeColors) {
         const c1 = themeColors.accent;
         const c2 = themeColors.rest;
         const txt = themeColors.primary;
 
-        // 通用軟萌小白熊 / 小白兔探頭元件（無黑框、粉嫩腮紅）
         const peekingBunny = (earDeco = '') => `
             <svg width="56" height="32" viewBox="0 0 56 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <ellipse cx="21" cy="11" rx="4.2" ry="9.5" transform="rotate(-8 21 11)" fill="#FFFFFF"/>
@@ -1088,7 +1096,6 @@
                 ${hatDeco}
             </svg>`;
 
-        // 12個月份各自的左右角落軟萌簡約裝飾
         const monthsArt = [
             // 1月：元旦大吉小橘子 + 奶油星星
             {
@@ -1140,7 +1147,7 @@
                 </svg>`,
                 mascot: peekingBunny(`<circle cx="35" cy="15" r="3" fill="#FFB8CC"/><circle cx="38.5" cy="16.5" r="3" fill="#FFB8CC"/><circle cx="36.5" cy="16.5" r="1.3" fill="#FFF099"/>`)
             },
-            // 4月：嫩綠小草與奶油黃小花（參考圖二纖細植物風）
+            // 4月：嫩綠小草與奶油黃小花
             {
                 left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M-2 48C14 46 27 40 38 30" stroke="#7BA67E" stroke-width="1.6" stroke-linecap="round"/>
@@ -1160,7 +1167,6 @@
                     <path d="M12 68L26 38" stroke="#7DA87B" stroke-width="1.8" stroke-linecap="round"/>
                     <path d="M20 52L11 47" stroke="#7DA87B" stroke-width="1.6" stroke-linecap="round"/>
                     <path d="M17 57L27 54" stroke="#7DA87B" stroke-width="1.6" stroke-linecap="round"/>
-                    <!-- 蓬鬆粉紅康乃馨 -->
                     <circle cx="23" cy="33" r="6" fill="#FF8FA8"/>
                     <circle cx="31" cy="34" r="6" fill="#FF8FA8"/>
                     <circle cx="27" cy="27" r="6.5" fill="#FFA6BA"/>
@@ -1175,7 +1181,7 @@
                 </svg>`,
                 mascot: peekingBunny(`<circle cx="20" cy="14" r="3.5" fill="#FF8FA8"/><circle cx="23" cy="15.5" r="3" fill="#FFA6BA"/>`)
             },
-            // 6月：寶寶藍晴空 + 奶油格子大星星與小星星（還原第一張韓系經典風）
+            // 6月：寶寶藍晴空 + 奶油大星星與小星星
             {
                 left: `<svg width="92" height="74" viewBox="0 0 92 74" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M24 6L30.5 22L48 23.5L34.5 34.5L38.8 51.5L24 42L9.2 51.5L13.5 34.5L0 23.5L17.5 22L24 6Z" fill="#FFF3C4"/>
@@ -1273,7 +1279,6 @@
     let monthNotePositions = {}; // 記錄每月備註位置 ('auto' | 'end' | 'start' | 'bottom' | 'hide')
     let currentEditingDate = null;
     let currentEditingSlot = null;
-    let pendingConfirmAction = null;
 
     // 匯出與裁切暫存狀態
     let rawExportCanvas = null;
@@ -1293,7 +1298,6 @@
             selector.add(option);
         });
 
-        // 預設顯示 1 月
         selector.value = "0";
         renderCalendar();
         initSwipeNavigation();
@@ -1327,7 +1331,6 @@
         let theme;
 
         if (monthIndex >= 0 && monthIndex <= 4) {
-            // 1-5月 質感草莓粉
             theme = {
                 bg: "#FDF4F6",
                 card: "#FFFFFF",
@@ -1345,7 +1348,6 @@
                 deletedText: "#C4B0B5"
             };
         } else if (monthIndex >= 5 && monthIndex <= 8) {
-            // 6-9月 質感寶寶藍
             theme = {
                 bg: "#F2F8FD",
                 card: "#FFFFFF",
@@ -1363,7 +1365,6 @@
                 deletedText: "#B0C0CC"
             };
         } else {
-            // 10-12月 質感楓葉暖橘棕
             theme = {
                 bg: "#FCF5EE",
                 card: "#FFFFFF",
@@ -1439,7 +1440,6 @@
 
         area.addEventListener('touchend', (e) => {
             if (!startX || e.changedTouches.length !== 1) return;
-            // 若任一彈窗開啟中則不觸發
             if (document.querySelector('.modal-overlay.active')) return;
 
             const diffX = e.changedTouches[0].clientX - startX;
@@ -1456,7 +1456,6 @@
             startY = 0;
         }, { passive: true });
 
-        // 鍵盤左右鍵支援
         document.addEventListener('keydown', (e) => {
             if (document.querySelector('.modal-overlay.active')) return;
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -1473,7 +1472,6 @@
         if (pref === 'end') return endEmptyCount >= 2 ? 'end' : 'bottom';
         if (pref === 'start') return startEmptyCount >= 2 ? 'start' : 'bottom';
 
-        // auto 模式：優先月底 >= 2 格空白，其次月初 >= 2 格空白，否則放下方
         if (endEmptyCount >= 2) return 'end';
         if (startEmptyCount >= 2) return 'start';
         return 'bottom';
@@ -1563,7 +1561,6 @@
 
                 cell.appendChild(slotsWrap);
             } else {
-                // 特殊狀態：rest(休) / study(進修) / full(滿) / redpacket(紅包) / plane(飛機)
                 const statusWrap = document.createElement('div');
                 statusWrap.className = 'day-status-wrap';
                 statusWrap.onclick = (e) => {
@@ -1618,12 +1615,12 @@
 
         // 2月多一個「紅包袋」選項（不顯示重複文字與圖示名稱）
         const isFeb = (month === 1);
-        choicesGrid.className = isFeb ? 'status-choices-grid' : 'status-choices-grid three-cols';
+        choicesGrid.className = isFeb ? 'status-choices-grid three-cols' : 'status-choices-grid';
 
         const options = [
-            { type: 'rest', cls: 'choice-rest', html: '<span class="choice-text-rest">休</span>' },
-            { type: 'study', cls: 'choice-study', html: '<span class="choice-text-study">進修</span>' },
-            { type: 'full', cls: 'choice-full', html: '<span class="choice-text-full">滿</span>' },
+            { type: 'rest', cls: 'choice-rest', html: `<span class="choice-text-rest">休</span>` },
+            { type: 'study', cls: 'choice-study', html: `<span class="choice-text-study">進修</span>` },
+            { type: 'full', cls: 'choice-full', html: `<span class="choice-text-full">滿</span>` },
             { type: 'plane', cls: 'choice-plane', html: CUTE_SVGS.plane }
         ];
 
@@ -1636,28 +1633,37 @@
             btn.type = 'button';
             btn.className = `status-choice-btn ${opt.cls}`;
             btn.innerHTML = opt.html;
-            btn.onclick = () => setDaySpecialStatus(opt.type);
+            btn.onclick = () => {
+                const dateKey = `${month}-${day}`;
+                calendarState[dateKey] = { type: opt.type };
+                saveState();
+                closeDayStatusModal();
+                renderCalendar();
+            };
             choicesGrid.appendChild(btn);
         });
 
-        // 同步勾選目前該日既有的時段
+        // 動態建立當日時段勾選列表（包含預設時段與當日既有自訂時段）
         const dateKey = `${month}-${day}`;
-        const state = calendarState[dateKey];
-        const existingTimes = (state && state.type === 'slots')
-            ? state.data.map(s => s.time)
-            : defaultSlots;
+        const dayState = calendarState[dateKey];
+        const activeTimes = (dayState && dayState.type === 'slots')
+            ? dayState.data.map(s => s.time)
+            : [...defaultSlots];
 
-        const container = document.getElementById('defaultSlotCheckboxes');
-        container.innerHTML = '';
-        const allTimes = Array.from(new Set([...defaultSlots, ...existingTimes]));
-        allTimes.sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
+        const allCheckTimes = [...defaultSlots];
+        activeTimes.forEach(t => {
+            if (!allCheckTimes.includes(t)) allCheckTimes.push(t);
+        });
+        sortTimeStrings(allCheckTimes);
 
-        allTimes.forEach(t => {
-            const lbl = document.createElement('label');
-            lbl.className = 'slot-check-pill';
-            const checked = existingTimes.includes(t) ? 'checked' : '';
-            lbl.innerHTML = `<input type="checkbox" value="${t}" ${checked}> ${t}`;
-            container.appendChild(lbl);
+        const boxContainer = document.getElementById('defaultSlotCheckboxes');
+        boxContainer.innerHTML = '';
+        allCheckTimes.forEach(t => {
+            const label = document.createElement('label');
+            label.className = 'slot-check-pill';
+            const checkedAttr = activeTimes.includes(t) ? 'checked' : '';
+            label.innerHTML = `<input type="checkbox" value="${escapeHtml(t)}" ${checkedAttr}> ${escapeHtml(t)}`;
+            boxContainer.appendChild(label);
         });
 
         document.getElementById('customSlotInput').value = '';
@@ -1668,29 +1674,22 @@
         document.getElementById('dayStatusModal').classList.remove('active');
     }
 
-    function setDaySpecialStatus(statusType) {
-        if (!currentEditingDate) return;
-        const dateKey = `${currentEditingDate.month}-${currentEditingDate.day}`;
-        calendarState[dateKey] = { type: statusType };
-        saveState();
-        closeDayStatusModal();
-        renderCalendar();
-    }
-
     function addCustomCheckboxSlot() {
         const input = document.getElementById('customSlotInput');
-        const val = input.value.trim();
-        if (!val) return;
+        const rawVal = input.value.trim().replace(/：/g, ':');
+        if (!rawVal) return;
 
         const container = document.getElementById('defaultSlotCheckboxes');
-        const existing = Array.from(container.querySelectorAll('input')).find(i => i.value === val);
-        if (existing) {
-            existing.checked = true;
+        const existingInputs = Array.from(container.querySelectorAll('input[type="checkbox"]'));
+        const found = existingInputs.find(cb => cb.value === rawVal);
+
+        if (found) {
+            found.checked = true;
         } else {
-            const lbl = document.createElement('label');
-            lbl.className = 'slot-check-pill';
-            lbl.innerHTML = `<input type="checkbox" value="${val}" checked> ${val}`;
-            container.appendChild(lbl);
+            const label = document.createElement('label');
+            label.className = 'slot-check-pill';
+            label.innerHTML = `<input type="checkbox" value="${escapeHtml(rawVal)}" checked> ${escapeHtml(rawVal)}`;
+            container.appendChild(label);
         }
         input.value = '';
     }
@@ -1700,26 +1699,20 @@
         const { month, day } = currentEditingDate;
         const dateKey = `${month}-${day}`;
 
-        // 若有未按「加入」的自訂輸入框文字也一併納入
-        const pendingCustom = document.getElementById('customSlotInput').value.trim();
-        if (pendingCustom) addCustomCheckboxSlot();
+        const checkboxes = document.querySelectorAll('#defaultSlotCheckboxes input[type="checkbox"]:checked');
+        const selectedTimes = Array.from(checkboxes).map(cb => cb.value);
 
-        const checkedInputs = document.querySelectorAll('#defaultSlotCheckboxes input:checked');
-        const oldState = calendarState[dateKey];
-        const deletedMap = {};
-        if (oldState && oldState.type === 'slots') {
-            oldState.data.forEach(s => { deletedMap[s.time] = s.deleted; });
-        }
+        // 若全不勾選則直接清空為無時段，或保留舊劃掉狀態
+        const oldData = (calendarState[dateKey] && calendarState[dateKey].type === 'slots')
+            ? calendarState[dateKey].data
+            : [];
 
-        const newSlots = [];
-        checkedInputs.forEach(cb => {
-            newSlots.push({
-                time: cb.value,
-                deleted: Boolean(deletedMap[cb.value])
-            });
+        const newSlots = selectedTimes.map(timeStr => {
+            const prev = oldData.find(s => s.time === timeStr);
+            return { time: timeStr, deleted: prev ? prev.deleted : false };
         });
 
-        newSlots.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+        sortSlotsForDay(newSlots);
         calendarState[dateKey] = {
             type: 'slots',
             data: newSlots
@@ -1730,15 +1723,7 @@
         renderCalendar();
     }
 
-    function timeToMinutes(t) {
-        const parts = String(t).split(':');
-        if (parts.length !== 2) return 9999;
-        const h = parseInt(parts[0], 10);
-        const m = parseInt(parts[1], 10);
-        return (isNaN(h) ? 99 : h) * 60 + (isNaN(m) ? 0 : m);
-    }
-
-    // ================= 2. 單一時段修改 / 劃掉 / 刪除彈窗 =================
+    // ================= 2. 點擊單一時段：修改 / 刪除 / 劃掉彈窗 =================
     function openSlotActionModal(month, day, slotIndex) {
         const dateKey = `${month}-${day}`;
         if (!calendarState[dateKey]) {
@@ -1754,65 +1739,100 @@
         currentEditingSlot = { month, day, slotIndex };
         document.getElementById('slotModalTitle').innerText = `${month + 1}月${day}日 ${slot.time}`;
         document.getElementById('editSlotInput').value = slot.time;
-        document.getElementById('toggleStrikeBtn').innerText = slot.deleted ? '恢復可預約' : '劃掉 (已約滿)';
+
+        const strikeBtn = document.getElementById('toggleStrikeBtn');
+        strikeBtn.innerText = slot.deleted ? '取消劃掉 (恢復可約)' : '劃掉 (已約滿)';
 
         document.getElementById('slotActionModal').classList.add('active');
     }
 
     function closeSlotActionModal() {
         document.getElementById('slotActionModal').classList.remove('active');
-        currentEditingSlot = null;
     }
 
     function actionSaveEdit() {
         if (!currentEditingSlot) return;
-        const newTime = document.getElementById('editSlotInput').value.trim();
+        const { month, day, slotIndex } = currentEditingSlot;
+        const dateKey = `${month}-${day}`;
+        const newTime = document.getElementById('editSlotInput').value.trim().replace(/：/g, ':');
         if (!newTime) return;
 
-        const { month, day, slotIndex } = currentEditingSlot;
-        const dateKey = `${month}-${day}`;
-        const list = calendarState[dateKey].data;
-        list[slotIndex].time = newTime;
-        list.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-
-        saveState();
+        const dayState = calendarState[dateKey];
+        if (dayState && dayState.type === 'slots' && dayState.data[slotIndex]) {
+            dayState.data[slotIndex].time = newTime;
+            sortSlotsForDay(dayState.data);
+            saveState();
+            renderCalendar();
+        }
         closeSlotActionModal();
-        renderCalendar();
-    }
-
-    function actionToggleDelete() {
-        if (!currentEditingSlot) return;
-        const { month, day, slotIndex } = currentEditingSlot;
-        const dateKey = `${month}-${day}`;
-        const slot = calendarState[dateKey].data[slotIndex];
-        slot.deleted = !slot.deleted;
-
-        saveState();
-        closeSlotActionModal();
-        renderCalendar();
     }
 
     function actionRemoveSlot() {
         if (!currentEditingSlot) return;
         const { month, day, slotIndex } = currentEditingSlot;
         const dateKey = `${month}-${day}`;
-        calendarState[dateKey].data.splice(slotIndex, 1);
 
-        saveState();
+        const dayState = calendarState[dateKey];
+        if (dayState && dayState.type === 'slots') {
+            dayState.data.splice(slotIndex, 1);
+            saveState();
+            renderCalendar();
+        }
         closeSlotActionModal();
-        renderCalendar();
     }
 
-    // ================= 3. 匯出圖片、拖曳裁切與存入相簿 =================
+    function actionToggleDelete() {
+        if (!currentEditingSlot) return;
+        const { month, day, slotIndex } = currentEditingSlot;
+        const dateKey = `${month}-${day}`;
+
+        const dayState = calendarState[dateKey];
+        if (dayState && dayState.type === 'slots' && dayState.data[slotIndex]) {
+            dayState.data[slotIndex].deleted = !dayState.data[slotIndex].deleted;
+            saveState();
+            renderCalendar();
+        }
+        closeSlotActionModal();
+    }
+
+    function timeToMinutes(t) {
+        const parts = String(t).split(':');
+        if (parts.length !== 2) return 9999;
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return 9999;
+        return h * 60 + m;
+    }
+
+    function sortSlotsForDay(slots) {
+        slots.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+    }
+
+    function sortTimeStrings(arr) {
+        arr.sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    // ================= 3. 匯出圖片、備註位置調整、拖曳裁切與存入相簿 =================
     function openExportPreview() {
         const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
         const currentPref = monthNotePositions[monthIndex] || 'auto';
+
         document.querySelectorAll('#notePosBtns .pos-chip').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.pos === currentPref);
         });
 
         document.getElementById('exportPreviewModal').classList.add('active');
-        captureCalendarCanvas();
+        setTimeout(() => {
+            captureCalendarCanvas();
+        }, 60);
     }
 
     function closeExportPreview() {
@@ -1829,7 +1849,9 @@
         });
 
         renderCalendar();
-        captureCalendarCanvas();
+        setTimeout(() => {
+            captureCalendarCanvas();
+        }, 60);
     }
 
     async function captureCalendarCanvas() {
@@ -1838,34 +1860,51 @@
 
         try {
             const canvas = await html2canvas(captureEl, {
-                scale: 3,
-                backgroundColor: bgColor,
+                scale: 2.5,
                 useCORS: true,
+                backgroundColor: bgColor,
                 logging: false
             });
 
             rawExportCanvas = canvas;
             currentImageDataUrl = canvas.toDataURL('image/png');
+
             const imgEl = document.getElementById('exportPreviewImg');
             imgEl.onload = () => {
-                resetCropBox();
-                prepareShareImageFile();
+                resetCropBoxToFullImage();
             };
             imgEl.src = currentImageDataUrl;
+
+            await prepareShareFileFromCanvas(canvas);
         } catch (err) {
-            console.error("產生圖片失敗:", err);
+            console.error("Canvas capture failed:", err);
         }
     }
 
-    function resetCropBox() {
+    function prepareShareFileFromCanvas(canvas) {
+        return new Promise((resolve) => {
+            const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+            const mm = String(monthIndex + 1).padStart(2, '0');
+            const filename = `2027_${mm}_預約表.png`;
+
+            canvas.toBlob((blob) => {
+                if (blob) {
+                    preparedShareFile = new File([blob], filename, { type: 'image/png' });
+                }
+                resolve();
+            }, 'image/png');
+        });
+    }
+
+    function resetCropBoxToFullImage() {
         const imgEl = document.getElementById('exportPreviewImg');
         const w = imgEl.clientWidth;
         const h = imgEl.clientHeight;
-        cropRect = { x: 0, y: 0, w, h };
-        updateCropBoxUI();
+        cropRect = { x: 0, y: 0, w: w, h: h };
+        updateCropBoxDOM();
     }
 
-    function updateCropBoxUI() {
+    function updateCropBoxDOM() {
         const box = document.getElementById('cropBox');
         box.style.left = `${cropRect.x}px`;
         box.style.top = `${cropRect.y}px`;
@@ -1876,85 +1915,90 @@
     function initCropInteraction() {
         const cropBox = document.getElementById('cropBox');
         const imgEl = document.getElementById('exportPreviewImg');
-        let mode = null; // 'move' or handle dir
-        let startX = 0, startY = 0;
-        let startRect = null;
+        let dragMode = null; // 'move' 或 handle 方向 ('nw','n','ne','e','se','s','sw','w')
+        let startPt = { x: 0, y: 0 };
+        let startRect = { x: 0, y: 0, w: 0, h: 0 };
 
-        function onPointerDown(e) {
-            const touch = e.touches ? e.touches[0] : e;
-            const handle = e.target.closest('.crop-handle');
-            if (handle) {
-                mode = handle.dataset.dir;
-            } else if (e.target === cropBox) {
-                mode = 'move';
+        function getClientXY(e) {
+            if (e.touches && e.touches.length > 0) {
+                return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+            return { x: e.clientX, y: e.clientY };
+        }
+
+        function onDown(e) {
+            const target = e.target;
+            if (target.classList.contains('crop-handle')) {
+                dragMode = target.dataset.dir;
+            } else if (target === cropBox) {
+                dragMode = 'move';
             } else {
                 return;
             }
-
             e.preventDefault();
-            startX = touch.clientX;
-            startY = touch.clientY;
+            e.stopPropagation();
+            startPt = getClientXY(e);
             startRect = { ...cropRect };
         }
 
-        function onPointerMove(e) {
-            if (!mode || !startRect) return;
-            const touch = e.touches ? e.touches[0] : e;
-            const dx = touch.clientX - startX;
-            const dy = touch.clientY - startY;
+        function onMove(e) {
+            if (!dragMode) return;
+            e.preventDefault();
+            const pt = getClientXY(e);
+            const dx = pt.x - startPt.x;
+            const dy = pt.y - startPt.y;
             const maxW = imgEl.clientWidth;
             const maxH = imgEl.clientHeight;
-            const minSize = 48;
+            const minSize = 44;
 
             let { x, y, w, h } = startRect;
 
-            if (mode === 'move') {
+            if (dragMode === 'move') {
                 x = Math.max(0, Math.min(maxW - w, x + dx));
                 y = Math.max(0, Math.min(maxH - h, y + dy));
             } else {
-                if (mode.includes('e')) {
+                if (dragMode.includes('e')) {
                     w = Math.max(minSize, Math.min(maxW - x, startRect.w + dx));
                 }
-                if (mode.includes('s')) {
+                if (dragMode.includes('s')) {
                     h = Math.max(minSize, Math.min(maxH - y, startRect.h + dy));
                 }
-                if (mode.includes('w')) {
-                    const newX = Math.max(0, Math.min(startRect.x + startRect.w - minSize, startRect.x + dx));
+                if (dragMode.includes('w')) {
+                    const maxLeft = startRect.x + startRect.w - minSize;
+                    const newX = Math.max(0, Math.min(maxLeft, startRect.x + dx));
                     w = startRect.w + (startRect.x - newX);
                     x = newX;
                 }
-                if (mode.includes('n')) {
-                    const newY = Math.max(0, Math.min(startRect.y + startRect.h - minSize, startRect.y + dy));
+                if (dragMode.includes('n')) {
+                    const maxTop = startRect.y + startRect.h - minSize;
+                    const newY = Math.max(0, Math.min(maxTop, startRect.y + dy));
                     h = startRect.h + (startRect.y - newY);
                     y = newY;
                 }
             }
 
             cropRect = { x, y, w, h };
-            updateCropBoxUI();
+            updateCropBoxDOM();
         }
 
-        function onPointerUp() {
-            if (mode) {
-                mode = null;
-                startRect = null;
-                prepareShareImageFile();
-            }
+        function onUp() {
+            dragMode = null;
         }
 
-        cropBox.addEventListener('mousedown', onPointerDown);
-        cropBox.addEventListener('touchstart', onPointerDown, { passive: false });
-        window.addEventListener('mousemove', onPointerMove);
-        window.addEventListener('touchmove', onPointerMove, { passive: false });
-        window.addEventListener('mouseup', onPointerUp);
-        window.addEventListener('touchend', onPointerUp);
+        cropBox.addEventListener('mousedown', onDown);
+        cropBox.addEventListener('touchstart', onDown, { passive: false });
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('mouseup', onUp);
+        window.addEventListener('touchend', onUp);
     }
 
-    function getCroppedDataUrl() {
-        if (!rawExportCanvas) return currentImageDataUrl;
+    async function applyCropSelection() {
+        if (!rawExportCanvas) return;
         const imgEl = document.getElementById('exportPreviewImg');
-        const dispW = imgEl.clientWidth || 1;
-        const dispH = imgEl.clientHeight || 1;
+        const dispW = imgEl.clientWidth;
+        const dispH = imgEl.clientHeight;
+        if (!dispW || !dispH) return;
 
         const scaleX = rawExportCanvas.width / dispW;
         const scaleY = rawExportCanvas.height / dispH;
@@ -1964,91 +2008,58 @@
         const sw = Math.max(10, Math.round(cropRect.w * scaleX));
         const sh = Math.max(10, Math.round(cropRect.h * scaleY));
 
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = sw;
-        outCanvas.height = sh;
-        const ctx = outCanvas.getContext('2d');
+        const croppedCanvas = document.createElement('canvas');
+        croppedCanvas.width = sw;
+        croppedCanvas.height = sh;
+        const ctx = croppedCanvas.getContext('2d');
         ctx.drawImage(rawExportCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
-        return outCanvas.toDataURL('image/png');
-    }
 
-    function applyCropSelection() {
-        const croppedUrl = getCroppedDataUrl();
-        const tempImg = new Image();
-        tempImg.onload = () => {
-            const c = document.createElement('canvas');
-            c.width = tempImg.width;
-            c.height = tempImg.height;
-            c.getContext('2d').drawImage(tempImg, 0, 0);
-            rawExportCanvas = c;
-            currentImageDataUrl = croppedUrl;
-
-            const imgEl = document.getElementById('exportPreviewImg');
-            imgEl.onload = () => {
-                resetCropBox();
-                prepareShareImageFile();
-            };
-            imgEl.src = croppedUrl;
+        rawExportCanvas = croppedCanvas;
+        currentImageDataUrl = croppedCanvas.toDataURL('image/png');
+        imgEl.onload = () => {
+            resetCropBoxToFullImage();
         };
-        tempImg.src = croppedUrl;
+        imgEl.src = currentImageDataUrl;
+
+        await prepareShareFileFromCanvas(croppedCanvas);
     }
 
-    function prepareShareImageFile() {
-        try {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
-            const mm = String(monthIndex + 1).padStart(2, '0');
-            const dataUrl = getCroppedDataUrl();
-            const arr = dataUrl.split(',');
-            const mime = arr[0].match(/:(.*?);/)[1];
-            const bstr = atob(arr[1]);
-            let n = bstr.length;
-            const u8arr = new Uint8Array(n);
-            while (n--) {
-                u8arr[n] = bstr.charCodeAt(n);
-            }
-            const blob = new Blob([u8arr], { type: mime });
-            preparedShareFile = new File([blob], `2027_${mm}_預約表.png`, { type: 'image/png' });
-        } catch (e) {
-            preparedShareFile = null;
-        }
-    }
-
-    // 存入相簿（呼叫系統原生分享選單以儲存影像，完成後自動關閉視窗）
     async function saveImageToAlbum() {
-        const dataUrl = getCroppedDataUrl();
-        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
-        const mm = String(monthIndex + 1).padStart(2, '0');
-
-        if (!preparedShareFile) {
-            prepareShareImageFile();
-        }
-
-        if (preparedShareFile && navigator.canShare && navigator.canShare({ files: [preparedShareFile] })) {
+        // 優先呼叫 iOS / Android 原生分享面板（點「儲存影像」即可直接進相簿，不存檔案夾）
+        if (preparedShareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [preparedShareFile] })) {
             try {
                 await navigator.share({
-                    files: [preparedShareFile],
-                    title: `2027.${mm} 預約表`
+                    files: [preparedShareFile]
                 });
                 closeExportPreview();
                 return;
             } catch (err) {
-                if (err && err.name === 'AbortError') return;
+                if (err && err.name === 'AbortError') {
+                    // 使用者取消分享視窗
+                    return;
+                }
             }
         }
 
-        // 桌面版或不支援原生檔案分享的瀏覽器：開啟純圖片頁方便右鍵／長按存入相簿，並自動關閉視窗
-        const win = window.open();
-        if (win) {
-            win.document.write(`<title>2027.${mm} 預約表</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:100%;height:auto;"/></body>`);
-        }
+        // 桌機或無原生分享 API 時的備援方式
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        const mm = String(monthIndex + 1).padStart(2, '0');
+        const link = document.createElement('a');
+        link.href = currentImageDataUrl;
+        link.download = `2027_${mm}_預約表.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
         closeExportPreview();
     }
 
-    // 點擊遮罩空白處關閉彈窗
+    // 點擊遮罩空白處關閉視窗
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
         overlay.addEventListener('click', function (e) {
             if (e.target === this) {
-                this.classList.remove('active');
+                closeDayStatusModal();
+                closeSlotActionModal();
+                closeExportPreview();
             }
         });
     });
