@@ -3,245 +3,236 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>2027年 預約表</title>
-
-    <!-- PWA / Web App 設定 -->
-    <meta name="theme-color" id="themeColorMeta" content="#FDF6F7">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="2027預約">
-
-    <!-- 動態 Favicon -->
-    <link rel="icon" id="dynamicFavicon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23D89AA3%22/></svg>">
-
-    <!-- 可愛圓體字型 (Zen Maru Gothic + Fredoka) -->
+    <title>2027 預約表</title>
+    <!-- 引入可愛圓體（用於上方可愛標題）與清晰無襯線字體（用於備註與時段） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-
-    <!-- html2canvas 用於匯出高畫質預約表圖片 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+    <!-- 引入 html2canvas 支援匯出圖片 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
     <style>
         :root {
-            /* 預設主題：1~5月 質感草莓粉 */
-            --bg-color: #FDF6F7;
+            /* 預設 1-5月 質感草莓粉主題 */
+            --bg-color: #FDF4F6;
             --card-bg: #FFFFFF;
+            --banner-bg: #FCE8ED;
+            --border-color: #F3D1DA;
             --primary-text: #6E4A52;
-            --secondary-text: #A4868D;
-
-            --accent-color: #D89AA3;
-            --accent-hover: #C8848E;
-
-            --danger-color: #D96B78;
-            --danger-hover: #C45764;
-
-            --deleted-bg: #F2E6E8;
-            --deleted-text: #C4B0B4;
-
-            --border-color: #ECD8DC;
-            --input-bg: #FFFBFB;
-            --modal-bg: #FFFEFE;
-            --overlay-bg: rgba(110, 74, 82, 0.45);
-            --modal-shadow: 0 20px 40px rgba(110, 74, 82, 0.22);
-            --shadow: 0 2px 8px rgba(110, 74, 82, 0.08);
+            --secondary-text: #A6868E;
+            --accent-color: #E396A8;
+            --accent-hover: #D67F94;
+            --rest-color: #D96B86;
+            --study-color: #8C5261;
+            --full-color: #C45672;
+            --holiday-color: #D94E67;
+            --deleted-bg: #F3E9EC;
+            --deleted-text: #C4B0B5;
             --border-radius: 12px;
-
-            /* 可愛橫幅與狀態文字每月專屬色 */
-            --banner-bg: #F9E6EA;
-            --banner-title: #CC7E91;
-            --bear-stroke: #C88394;
-            --star-fill: #FFF3CC;
-            --star-accent: #FCE7AC;
-            --rest-color: #CC7E91;
-            --study-color: #B56578;
-            --full-color: #D96B78;
+            --shadow: 0 3px 10px rgba(110, 74, 82, 0.07);
         }
 
         * {
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: 'Zen Maru Gothic', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
-            padding: 10px;
+            padding: 10px 10px 24px 10px;
             background-color: var(--bg-color);
             color: var(--primary-text);
-            line-height: 1.45;
-            -webkit-tap-highlight-color: transparent;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.35s ease, color 0.35s ease;
             overflow-x: hidden;
+            user-select: none;
         }
 
-        #captureArea {
-            max-width: 540px;
+        .app-wrapper {
+            max-width: 520px;
             margin: 0 auto;
-            background-color: var(--bg-color);
-            padding: 6px;
-            border-radius: 18px;
-            transition: background-color 0.3s ease;
         }
 
-        /* 韓系可愛插畫橫幅頂部區（精簡高度約 1/3） */
-        .cute-banner {
-            position: relative;
-            background-color: var(--banner-bg);
-            border-radius: 16px;
-            padding: 8px 12px 8px 12px;
-            margin-bottom: 8px;
+        /* 頂部操作列 */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--card-bg);
+            padding: 8px 12px;
+            border-radius: 14px;
             box-shadow: var(--shadow);
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-arrow {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--primary-text);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .nav-arrow:active {
+            transform: scale(0.94);
+        }
+
+        select#monthSelector {
+            padding: 5px 10px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 13px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--accent-color);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            transition: background-color 0.25s, transform 0.12s;
+        }
+
+        .btn-export:active {
+            transform: scale(0.96);
+        }
+
+        /* 可愛精簡上方橫幅（韓系軟萌無邊框插畫風，高度精簡不佔版面） */
+        .cute-banner {
+            background-color: var(--banner-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            height: 74px;
+            padding: 6px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
             overflow: hidden;
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .banner-left-deco {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 96px;
+            height: 74px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .banner-right-deco {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 96px;
+            height: 74px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .banner-center-wrap {
+            position: relative;
+            z-index: 2;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.3s ease;
         }
 
-        /* 左右裝飾大／小奶油星星 */
-        .banner-star-left {
-            position: absolute;
-            left: -6px;
-            top: -6px;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.95;
-        }
-
-        .banner-star-right {
-            position: absolute;
-            right: 8px;
-            bottom: 6px;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.95;
-        }
-
-        /* 橫幅主列：每月專屬插畫 + 標題並排，降低高度且不遮字 */
-        .banner-main-row {
-            position: relative;
-            z-index: 3;
+        .banner-peeking-mascot {
+            height: 30px;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
-            gap: 8px;
-            min-height: 44px;
+            margin-bottom: -3px;
         }
 
-        /* 每月專屬可愛小插畫容器 */
-        .banner-mascot {
-            width: 52px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            line-height: 0;
-            pointer-events: none;
-        }
-
-        .banner-mascot svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        /* 可愛圓體標題（2027.01 預約表） */
         .banner-title {
-            position: relative;
-            z-index: 3;
-            margin: 0;
-            font-family: 'Fredoka', 'Zen Maru Gothic', 'PingFang TC', sans-serif;
-            font-size: 1.48rem;
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            font-size: 20px;
             font-weight: 900;
-            color: var(--banner-title);
-            letter-spacing: 1.2px;
-            text-align: center;
-            line-height: 1.2;
-            text-shadow:
-                -2px -2px 0 #FFFFFF,
-                 2px -2px 0 #FFFFFF,
-                -2px  2px 0 #FFFFFF,
-                 2px  2px 0 #FFFFFF,
-                 0px  3px 8px rgba(110, 74, 82, 0.12);
-        }
-
-        /* 瀏覽時的操作列（匯出圖片時會自動隱藏） */
-        .header-tools {
-            position: relative;
-            z-index: 4;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 6px;
-            flex-wrap: wrap;
-        }
-
-        select {
-            font-family: inherit;
-            padding: 5px 26px 5px 11px;
-            font-size: 12.5px;
-            font-weight: 700;
-            border-radius: 999px;
-            border: 1.5px solid var(--border-color);
-            background-color: rgba(255, 255, 255, 0.92);
             color: var(--primary-text);
-            cursor: pointer;
-            outline: none;
-            -webkit-appearance: none;
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E4A52' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 8px center;
-            background-size: 12px;
+            letter-spacing: 1.2px;
+            margin: 0;
+            line-height: 1.15;
+            transition: color 0.35s ease;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
         }
 
-        .btn-download {
-            font-family: inherit;
-            padding: 5px 13px;
-            font-size: 12.5px;
-            font-weight: 700;
-            border: none;
-            border-radius: 999px;
-            background-color: var(--accent-color);
-            color: #FFFFFF;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.15s;
-            -webkit-appearance: none;
-            white-space: nowrap;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        /* 滑動切換動畫 */
+        .slide-left {
+            animation: slideLeftAnim 0.24s ease-out;
+        }
+        .slide-right {
+            animation: slideRightAnim 0.24s ease-out;
+        }
+        @keyframes slideLeftAnim {
+            from { opacity: 0.45; transform: translateX(18px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideRightAnim {
+            from { opacity: 0.45; transform: translateX(-18px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
-        .btn-download:hover {
-            background-color: var(--accent-hover);
-        }
-
-        .btn-download:active {
-            transform: scale(0.96);
-        }
-
-        /* 星期標題 */
-        #weekdayRow {
+        /* 星期標題列 */
+        .weekday-row {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 4px;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .weekday-header {
             text-align: center;
             font-weight: 700;
             color: var(--secondary-text);
-            padding: 6px 2px;
-            background: rgba(255, 255, 255, 0.75);
+            padding: 5px 0;
+            background: var(--card-bg);
             border-radius: 8px;
             font-size: 12px;
+            border: 1px solid var(--border-color);
         }
 
         .weekday-header.weekend {
-            color: var(--danger-color);
+            color: var(--holiday-color);
         }
 
         /* 日曆網格 */
@@ -251,119 +242,84 @@
             gap: 4px;
         }
 
-        /* 左右滑動切換月份過場動畫 */
-        @keyframes slideInFromRight {
-            from { opacity: 0.4; transform: translateX(22px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        @keyframes slideInFromLeft {
-            from { opacity: 0.4; transform: translateX(-22px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .calendar-grid.slide-next {
-            animation: slideInFromRight 0.24s ease-out;
-        }
-
-        .calendar-grid.slide-prev {
-            animation: slideInFromLeft 0.24s ease-out;
-        }
-
-        /* 日期格子 */
+        /* 單日格子 */
         .day-cell {
             background: var(--card-bg);
-            border-radius: var(--border-radius);
+            border-radius: 10px;
             padding: 5px 2px 6px 2px;
-            min-height: 102px;
-            box-shadow: var(--shadow);
+            min-height: 88px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
+            align-items: center;
             position: relative;
-            transition: transform 0.15s;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-
-        .day-cell:active {
-            transform: scale(0.98);
+            transition: transform 0.15s, border-color 0.35s;
         }
 
         .day-cell.empty {
             background: transparent;
-            box-shadow: none;
             border-color: transparent;
+            box-shadow: none;
             pointer-events: none;
         }
 
-        /* 嵌入月曆空白格的備註文字（清晰易讀標準字體） */
-        .day-cell.inline-note-cell {
-            background: rgba(255, 255, 255, 0.65);
+        /* 嵌入空白格的智慧備註 */
+        .day-cell.note-span-cell {
+            background: var(--banner-bg);
             border: 1px dashed var(--border-color);
-            box-shadow: none;
+            pointer-events: none;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 6px 8px;
-            pointer-events: none;
-        }
-
-        .inline-note-text {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--primary-text);
+            padding: 6px 6px;
             text-align: center;
-            line-height: 1.45;
-            letter-spacing: 0.3px;
-            word-break: keep-all;
         }
 
-        .inline-note-text .note-line-id {
-            margin-top: 2px;
-            font-weight: 700;
-            color: var(--secondary-text);
-            letter-spacing: 0.5px;
-        }
-
-        /* 日期數字 */
         .date-number {
-            font-size: 13.5px;
-            font-weight: 800;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--primary-text);
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             text-align: center;
             cursor: pointer;
             width: 100%;
-            user-select: none;
             line-height: 1.2;
-        }
-
-        .date-number.holiday {
-            color: var(--danger-color);
+            padding: 1px 0;
+            border-radius: 6px;
         }
 
         .date-number:active {
-            opacity: 0.7;
+            background-color: var(--banner-bg);
         }
 
-        /* 時間按鈕 */
+        .date-number.holiday {
+            color: var(--holiday-color);
+        }
+
+        /* 時段按鈕 */
+        .slots-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
         .time-slot {
             background-color: var(--accent-color);
             color: #FFFFFF;
-            padding: 3.5px 0;
-            margin-bottom: 3.5px;
-            border-radius: 6px;
+            padding: 2.5px 0;
+            border-radius: 5px;
             text-align: center;
             cursor: pointer;
             font-size: 11px;
-            font-weight: 700;
-            user-select: none;
-            width: 82%;
-            margin-left: auto;
-            margin-right: auto;
-            transition: background-color 0.2s, transform 0.1s;
-            letter-spacing: 0.2px;
+            font-weight: 600;
+            width: 84%;
+            line-height: 1.25;
+            letter-spacing: -0.2px;
+            transition: background-color 0.25s, transform 0.1s;
         }
 
         .time-slot:active {
@@ -372,163 +328,262 @@
 
         .time-slot.deleted {
             background-color: var(--deleted-bg);
-            text-decoration: line-through;
             color: var(--deleted-text);
+            text-decoration: line-through;
         }
 
-        /* 當日狀態標記容器（休 / 進修 / 滿 / 紅包袋） */
+        /* 單日狀態顯示（休 / 進修 / 滿 / 紅包袋 / 飛機） */
         .day-status-wrap {
             flex: 1;
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            user-select: none;
-            padding-bottom: 4px;
+            padding-bottom: 2px;
         }
 
         .status-badge {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             justify-content: center;
+            background: transparent;
+            border: none;
+            padding: 0;
             transition: transform 0.15s;
         }
 
         .status-badge:active {
-            transform: scale(0.94);
-        }
-
-        /* 「休」清晰無圓圈樣式（字色隨月份主題變換） */
-        .status-badge.status-rest {
-            color: var(--rest-color);
+            transform: scale(0.92);
         }
 
         .status-badge.status-rest .status-label {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 24px;
-            font-weight: 800;
+            font-weight: 900;
+            color: var(--rest-color);
             line-height: 1;
-            letter-spacing: 0;
-        }
-
-        /* 「進修」清晰無圓圈樣式（字色隨月份主題變換） */
-        .status-badge.status-study {
-            color: var(--study-color);
         }
 
         .status-badge.status-study .status-label {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 16px;
-            font-weight: 800;
+            font-weight: 900;
+            color: var(--study-color);
             line-height: 1.1;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        /* 「滿」清晰無圓圈樣式（字色隨月份主題變換） */
-        .status-badge.status-full {
-            color: var(--full-color);
+            letter-spacing: 0.5px;
         }
 
         .status-badge.status-full .status-label {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 23px;
-            font-weight: 800;
+            font-weight: 900;
+            color: var(--full-color);
             line-height: 1;
-            letter-spacing: 0;
         }
 
-        /* 2月限定 可愛「元寶」與「飛機」樣式 */
-        .status-ingot,
+        /* 2月限定 可愛「紅包袋」與「飛機」樣式 */
+        .status-redpacket,
         .status-plane {
-            width: 44px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: transform 0.15s;
-            filter: drop-shadow(0 2px 4px rgba(110, 74, 82, 0.14));
+            filter: drop-shadow(0 2px 4px rgba(110, 74, 82, 0.12));
         }
 
-        .status-ingot:active,
+        .status-redpacket:active,
         .status-plane:active {
             transform: scale(0.92);
         }
 
-        /* 選擇視窗中的預覽字樣（縮小約 2pt） */
-        .choice-text-preview {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-weight: 800;
-            line-height: 1;
+        /* 清晰無襯線備註文字（含 @231nwihu） */
+        .footer-note-box {
+            margin-top: 8px;
+            text-align: center;
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', Arial, sans-serif;
+            color: var(--primary-text);
+            line-height: 1.45;
+            padding: 4px 6px;
         }
 
-        .choice-text-preview.preview-rest {
-            color: var(--rest-color);
-            font-size: 19px;
+        .note-line-main {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-text);
+            letter-spacing: 0.3px;
         }
 
-        .choice-text-preview.preview-study {
-            color: var(--study-color);
-            font-size: 13.5px;
-            letter-spacing: 1px;
+        .note-line-id {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--secondary-text);
+            margin-top: 1px;
+            letter-spacing: 0.5px;
         }
 
-        .choice-text-preview.preview-full {
-            color: var(--full-color);
-            font-size: 19px;
+        .day-cell.note-span-cell .note-line-main {
+            font-size: 11px;
+            line-height: 1.35;
         }
 
-        /* 日期狀態選擇彈窗按鈕網格 */
-        .status-picker-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            margin: 12px 0;
+        .day-cell.note-span-cell .note-line-id {
+            font-size: 11px;
+            margin-top: 2px;
         }
 
-        .status-picker-grid.three-cols {
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+        .swipe-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--secondary-text);
+            margin-top: 8px;
+            opacity: 0.8;
         }
 
-        .status-choice-btn {
-            font-family: inherit;
+        @media (max-width: 390px) {
+            .day-cell {
+                min-height: 82px;
+            }
+            .time-slot {
+                font-size: 10px;
+                width: 88%;
+            }
+            .cute-banner {
+                height: 70px;
+            }
+            .banner-left-deco, .banner-right-deco {
+                width: 84px;
+                height: 70px;
+            }
+            .banner-title {
+                font-size: 18.5px;
+            }
+            .status-badge.status-rest .status-label { font-size: 21px; }
+            .status-badge.status-study .status-label { font-size: 14px; }
+            .status-badge.status-full .status-label { font-size: 20px; }
+            .status-redpacket, .status-plane { width: 36px; height: 36px; }
+        }
+
+        /* ================= 通用彈出視窗 ================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(60, 45, 50, 0.48);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(3px);
+            padding: 14px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #FFFFFF;
+            padding: 18px 18px 16px 18px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.2);
+            border: 1.5px solid var(--border-color);
+            position: relative;
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-text);
+        }
+
+        .modal-close-x {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-color);
+            color: var(--primary-text);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 6px;
+        }
+
+        /* 狀態選擇按鈕群（精簡無重複字、無圖示名稱、縮小約 2pt） */
+        .status-choices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .status-choices-grid.three-cols {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .status-choice-btn {
+            height: 46px;
             border-radius: 12px;
             border: 1.5px solid var(--border-color);
-            background: var(--input-bg);
+            background: var(--bg-color);
             cursor: pointer;
-            transition: transform 0.12s, background-color 0.15s, border-color 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            transition: transform 0.12s, background-color 0.2s;
         }
 
         .status-choice-btn:active {
             transform: scale(0.95);
         }
 
-        .status-choice-btn.choice-rest {
-            background: var(--banner-bg);
-            border-color: var(--border-color);
+        /* 選擇視窗中的預覽字樣（縮小約 2pt） */
+        .choice-text-rest {
+            font-size: 17px;
+            font-weight: 900;
             color: var(--rest-color);
         }
 
-        .status-choice-btn.choice-study {
-            background: var(--bg-color);
-            border-color: var(--border-color);
+        .choice-text-study {
+            font-size: 14px;
+            font-weight: 900;
             color: var(--study-color);
         }
 
-        .status-choice-btn.choice-full {
-            background: var(--banner-bg);
-            border-color: var(--border-color);
+        .choice-text-full {
+            font-size: 17px;
+            font-weight: 900;
             color: var(--full-color);
         }
 
-        .status-choice-btn.choice-ingot {
-            background: #FFF9E6;
-            border-color: #EBD288;
+        .status-choice-btn.choice-rest,
+        .status-choice-btn.choice-study,
+        .status-choice-btn.choice-full {
+            background: var(--banner-bg);
+            border-color: var(--border-color);
+        }
+
+        .status-choice-btn.choice-redpacket {
+            background: #FFF0F0;
+            border-color: #F2B8B8;
         }
 
         .status-choice-btn.choice-plane {
@@ -536,557 +591,274 @@
             border-color: #C7DFEE;
         }
 
-        .status-choice-icon {
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .status-choice-label {
-            font-size: 12.5px;
-            font-weight: 700;
-        }
-
-        /* 底部備註區（乾淨無襯線字體 + @231nwihu） */
-        .footer-note {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
-            text-align: center;
-            color: var(--primary-text);
-            font-size: 12.5px;
-            font-weight: 600;
-            margin-top: 10px;
-            padding: 4px 8px 6px 8px;
-            line-height: 1.55;
-            letter-spacing: 0.4px;
-        }
-
-        .footer-note .note-line-id {
-            font-size: 12.5px;
+        .divider-label {
+            font-size: 12px;
             font-weight: 700;
             color: var(--secondary-text);
-            letter-spacing: 0.6px;
-        }
-
-        /* 匯出圖片時的緊湊模式 */
-        #captureArea.export-tight-mode {
-            padding: 12px !important;
-            margin: 0 !important;
-        }
-
-        #captureArea.export-tight-mode .cute-banner {
-            margin-bottom: 8px !important;
-            padding: 8px 12px !important;
-        }
-
-        #captureArea.export-tight-mode .header-tools {
-            display: none !important;
-        }
-
-        #captureArea.export-tight-mode .banner-title {
-            font-size: 1.55rem !important;
-        }
-
-        #captureArea.export-tight-mode .day-cell {
-            min-height: 98px;
-        }
-
-        /* 小螢幕微調 */
-        @media (max-width: 400px) {
-            .day-cell { min-height: 90px; }
-            .time-slot { font-size: 10px; padding: 3px 0; width: 84%; }
-            .banner-mascot { width: 44px; height: 38px; }
-            .banner-title { font-size: 1.28rem; }
-            .date-number { font-size: 12px; }
-            .inline-note-text { font-size: 10px; }
-            .status-badge.status-rest .status-label { font-size: 21px; }
-            .status-badge.status-study .status-label { font-size: 14px; }
-            .status-badge.status-full .status-label { font-size: 20px; }
-            .status-ingot, .status-plane { width: 38px; height: 35px; }
-        }
-
-        /* 通用模態視窗 (Modal) */
-        .modal-overlay {
+            margin: 8px 0 8px 0;
             display: flex;
-            visibility: hidden;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--overlay-bg);
-            justify-content: center;
             align-items: center;
-            z-index: 2000;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            opacity: 0;
-            transition: opacity 0.25s, visibility 0.25s;
-            padding: 14px;
+            gap: 8px;
         }
 
-        .modal-overlay.active {
-            visibility: visible;
-            opacity: 1;
+        .divider-label::before,
+        .divider-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
         }
 
-        .modal-box {
-            background: var(--modal-bg);
-            padding: 20px;
-            border-radius: 18px;
-            width: 100%;
-            max-width: 330px;
-            text-align: center;
-            box-shadow: var(--modal-shadow);
-            border: 1px solid var(--border-color);
-            transform: scale(0.95);
-            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .modal-overlay.active .modal-box {
-            transform: scale(1);
-        }
-
-        .modal-box h3 {
-            margin-top: 0;
-            color: var(--primary-text);
-            font-size: 17px;
-            font-weight: 800;
+        .slot-checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
             margin-bottom: 10px;
         }
 
-        .modal-box p {
-            color: var(--secondary-text);
-            margin-bottom: 14px;
-            font-size: 13.5px;
-        }
-
-        .modal-options {
-            text-align: left;
-            margin: 12px 0;
-            background: var(--bg-color);
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            max-height: 44vh;
-            overflow-y: auto;
-        }
-
-        .modal-options label {
+        .slot-check-pill {
+            flex: 1 1 30%;
             display: flex;
             align-items: center;
-            margin: 8px 0;
-            font-size: 14px;
-            font-weight: 700;
+            justify-content: center;
+            gap: 4px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 4px;
+            font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
-            color: var(--primary-text);
-            padding: 3px;
         }
 
-        .modal-options input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin-right: 10px;
-            cursor: pointer;
+        .slot-check-pill input {
             accent-color: var(--accent-color);
+            margin: 0;
         }
 
-        .custom-time-row {
+        .custom-slot-row {
             display: flex;
-            align-items: center;
             gap: 6px;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border-color);
+            margin-bottom: 12px;
         }
 
-        .custom-time-row input[type="time"] {
-            flex: 1;
-            padding: 6px 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background: var(--input-bg);
-            color: var(--primary-text);
-            font-size: 14px;
-            font-family: inherit;
-            outline: none;
-        }
-
-        .btn-add-custom {
-            font-family: inherit;
-            padding: 6px 12px;
-            border: none;
-            border-radius: 8px;
-            background: var(--accent-color);
-            color: #FFFFFF;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .edit-slot-container {
-            background: var(--bg-color);
-            padding: 12px;
-            border-radius: 12px;
-            margin: 12px 0;
-            border: 1px solid var(--border-color);
-        }
-
-        .edit-slot-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .edit-slot-row label {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--primary-text);
-        }
-
-        .edit-slot-row input[type="time"] {
+        .custom-slot-input {
             flex: 1;
             padding: 7px 10px;
-            border: 1px solid var(--border-color);
             border-radius: 8px;
-            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            font-size: 13px;
             color: var(--primary-text);
-            font-size: 15px;
-            font-family: inherit;
             outline: none;
+            font-family: inherit;
         }
 
-        .modal-buttons {
-            margin-top: 14px;
+        .modal-btn-row {
             display: flex;
-            justify-content: space-between;
             gap: 8px;
         }
 
         .btn {
-            font-family: inherit;
             flex: 1;
-            padding: 10px 10px;
+            padding: 9px 10px;
             border: none;
             border-radius: 10px;
-            cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            transition: opacity 0.2s, transform 0.1s;
-            -webkit-appearance: none;
+            cursor: pointer;
+            font-family: inherit;
         }
 
         .btn:active {
             transform: scale(0.97);
         }
 
-        .btn-confirm {
+        .btn-primary {
             background: var(--accent-color);
             color: #FFFFFF;
         }
 
-        .btn-danger-confirm {
-            background: var(--danger-color);
+        .btn-secondary {
+            background: var(--bg-color);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-danger {
+            background: #E87A88;
             color: #FFFFFF;
         }
 
-        .btn-cancel {
-            background: var(--deleted-bg);
-            color: var(--secondary-text);
-        }
-
-        .btn-primary-dark {
-            background: var(--primary-text);
-            color: #FFFFFF;
-        }
-
-        /* 圖片預覽與拖曳裁切視窗 */
-        #imagePreviewModal .modal-box {
-            max-width: 360px;
-            padding: 14px 16px;
-            max-height: 92dvh;
+        /* ================= 圖片預覽與拖曳裁切視窗 ================= */
+        .preview-modal-box {
+            max-width: 370px;
+            padding: 14px 14px 12px 14px;
+            max-height: 92vh;
             display: flex;
             flex-direction: column;
         }
 
-        .preview-modal-header {
+        .note-pos-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 4px;
             margin-bottom: 8px;
-        }
-
-        .preview-modal-header h3 {
-            margin: 0;
-            font-size: 15.5px;
-        }
-
-        .btn-close-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: none;
-            background: var(--deleted-bg);
-            color: var(--primary-text);
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-
-        .export-controls {
             background: var(--bg-color);
-            border: 1px solid var(--border-color);
+            padding: 5px 8px;
             border-radius: 10px;
-            padding: 7px 10px;
-            margin-bottom: 8px;
-            text-align: left;
+            border: 1px solid var(--border-color);
         }
 
-        .export-option-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-        }
-
-        .export-option-label {
-            font-size: 11.5px;
+        .note-pos-bar span {
+            font-size: 11px;
             font-weight: 700;
             color: var(--primary-text);
             white-space: nowrap;
         }
 
-        .export-option-group {
+        .note-pos-btns {
             display: flex;
+            gap: 3px;
             flex-wrap: wrap;
-            gap: 4px;
             justify-content: flex-end;
         }
 
-        .chip-btn {
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 7px;
-            border-radius: 6px;
+        .pos-chip {
             border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--secondary-text);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .chip-btn.active {
-            background: var(--accent-color);
-            color: #FFFFFF;
-            border-color: var(--accent-color);
-        }
-
-        .crop-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            margin-bottom: 6px;
-            font-size: 11.5px;
-            color: var(--secondary-text);
-        }
-
-        .crop-hint {
-            font-weight: 700;
-        }
-
-        .btn-mini {
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
+            background: #FFFFFF;
             color: var(--primary-text);
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 6px;
             cursor: pointer;
+            font-weight: 600;
         }
 
-        .btn-mini.accent {
+        .pos-chip.active {
             background: var(--accent-color);
             color: #FFFFFF;
             border-color: var(--accent-color);
         }
 
-        /* 預覽圖片與裁切框容器 */
-        .preview-img-wrap {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
+        /* 裁切畫布容器 */
+        .crop-stage-wrap {
+            position: relative;
+            width: 100%;
+            max-height: 52vh;
+            overflow: hidden;
             border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: #2C2628;
+            background: #F4EFF1;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 6px;
+            margin-bottom: 8px;
             touch-action: none;
         }
 
-        .crop-stage {
+        .crop-inner {
             position: relative;
             display: inline-block;
-            max-width: 100%;
             line-height: 0;
-            user-select: none;
-            -webkit-user-select: none;
         }
 
-        .crop-stage img {
+        #exportPreviewImg {
             max-width: 100%;
-            max-height: 44dvh;
-            width: auto;
-            height: auto;
+            max-height: 50vh;
             display: block;
-            pointer-events: none;
+            border-radius: 6px;
+            pointer-events: auto;
         }
 
+        /* 拖曳裁切框 */
         .crop-box {
             position: absolute;
-            border: 2px solid #FFFFFF;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.48);
+            border: 2px dashed #FFFFFF;
+            box-shadow: 0 0 0 9999px rgba(35, 25, 30, 0.42);
             cursor: move;
-            touch-action: none;
+            box-sizing: border-box;
         }
 
-        /* 裁切框內部三等分輔助線 */
-        .crop-box::before,
-        .crop-box::after {
-            content: '';
-            position: absolute;
-            pointer-events: none;
-        }
-
-        .crop-box::before {
-            top: 33.33%;
-            bottom: 33.33%;
-            left: 0;
-            right: 0;
-            border-top: 1px dashed rgba(255, 255, 255, 0.55);
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.55);
-        }
-
-        .crop-box::after {
-            left: 33.33%;
-            right: 33.33%;
-            top: 0;
-            bottom: 0;
-            border-left: 1px dashed rgba(255, 255, 255, 0.55);
-            border-right: 1px dashed rgba(255, 255, 255, 0.55);
-        }
-
-        /* 8 個裁切拖曳手把（貼齊內緣完整顯示） */
         .crop-handle {
             position: absolute;
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             background: #FFFFFF;
             border: 2px solid var(--accent-color);
             border-radius: 50%;
-            z-index: 5;
-            touch-action: none;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
         }
 
+        /* 貼齊內緣的 8 個裁切圓點，避免被遮罩切半 */
         .crop-handle.nw { top: 2px; left: 2px; cursor: nwse-resize; }
         .crop-handle.ne { top: 2px; right: 2px; cursor: nesw-resize; }
         .crop-handle.sw { bottom: 2px; left: 2px; cursor: nesw-resize; }
         .crop-handle.se { bottom: 2px; right: 2px; cursor: nwse-resize; }
         .crop-handle.n  { top: 2px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
         .crop-handle.s  { bottom: 2px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
-        .crop-handle.w  { top: 50%; left: 2px; transform: translateY(-50%); cursor: ew-resize; }
-        .crop-handle.e  { top: 50%; right: 2px; transform: translateY(-50%); cursor: ew-resize; }
+        .crop-handle.w  { left: 2px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+        .crop-handle.e  { right: 2px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
 
-        .preview-tip {
+        .crop-actions-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .crop-mini-btn {
+            flex: 1;
+            padding: 5px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--primary-text);
+            cursor: pointer;
+        }
+
+        .save-tip-text {
+            text-align: center;
             font-size: 11px;
             color: var(--secondary-text);
-            margin: 6px 0 0 0;
-            line-height: 1.35;
-        }
-
-        #imagePreviewModal .modal-buttons {
-            margin-top: 8px;
-        }
-
-        #imagePreviewModal .btn {
-            padding: 8px 10px;
-            font-size: 13.5px;
-        }
-
-        /* 輕量提示浮標 (Toast) */
-        .toast-banner {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            background: var(--primary-text);
-            color: #FFFFFF;
-            padding: 8px 18px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s, transform 0.25s;
-            z-index: 3000;
-            white-space: nowrap;
-        }
-
-        .toast-banner.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
+            margin-bottom: 8px;
         }
     </style>
 </head>
 <body>
 
+<div class="app-wrapper" id="appWrapper">
+    <!-- 頂部控制列 -->
+    <div class="toolbar">
+        <div class="month-nav">
+            <button type="button" class="nav-arrow" onclick="changeMonth(-1, 'right')" aria-label="上個月">‹</button>
+            <select id="monthSelector" onchange="onMonthSelectChange()"></select>
+            <button type="button" class="nav-arrow" onclick="changeMonth(1, 'left')" aria-label="下個月">›</button>
+        </div>
+        <button type="button" class="btn-export" onclick="openExportPreview()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            下載圖片
+        </button>
+    </div>
+
+    <!-- 可匯出成圖片的月曆範圍 -->
     <div id="captureArea">
+        <!-- 可愛精簡橫幅：韓系軟萌季節插畫 + 2027.XX 預約表 -->
         <div class="cute-banner">
-            <!-- 左側奶油星星 -->
-            <div class="banner-star-left" aria-hidden="true">
-                <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M48 6C51 6 54 9 56 14L63 31L82 33C88 34 91 39 87 44L73 57L77 76C78 82 73 86 67 83L50 74L33 83C27 86 22 82 23 76L27 57L13 44C9 39 12 34 18 33L37 31L44 14C46 9 47 6 48 6Z" fill="var(--star-fill)"/>
-                    <path d="M50 22L55 36L70 38L59 48L62 63L50 56L38 63L41 48L30 38L45 36L50 22Z" fill="var(--star-accent)" opacity="0.55"/>
-                </svg>
+            <div class="banner-left-deco" id="bannerLeftDeco"></div>
+            <div class="banner-center-wrap">
+                <div class="banner-peeking-mascot" id="bannerMascot"></div>
+                <h1 class="banner-title" id="bannerTitle">2027.01 預約表</h1>
             </div>
-
-            <!-- 右側小奶油星星 -->
-            <div class="banner-star-right" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M48 8C51 8 54 11 56 16L63 32L81 34C87 35 90 40 86 45L73 57L77 75C78 81 73 85 67 82L50 73L33 82C27 85 22 81 23 75L27 57L14 45C10 40 13 35 19 34L37 32L44 16C46 11 47 8 48 8Z" fill="var(--star-fill)"/>
-                    <path d="M50 25L54 37L67 39L57 48L60 61L50 55L40 61L43 48L33 39L46 37L50 25Z" fill="var(--star-accent)" opacity="0.55"/>
-                </svg>
-            </div>
-
-            <!-- 每月專屬可愛小插畫 + 標題並排 -->
-            <div class="banner-main-row">
-                <div class="banner-mascot" id="bannerMascot" aria-hidden="true">
-                    <!-- JS 依 1~12 月動態切換不同可愛插畫 -->
-                </div>
-                <h2 class="banner-title" id="bannerTitle">2027.01 預約表</h2>
-            </div>
-
-            <!-- 瀏覽操作列（匯出圖片時自動隱藏） -->
-            <div class="header-tools">
-                <select id="monthSelector" onchange="onMonthChange()">
-                    <!-- JS Generated -->
-                </select>
-                <button class="btn-download" id="btnDownloadImg" onclick="downloadCalendarImage()">下載圖片</button>
-            </div>
+            <div class="banner-right-deco" id="bannerRightDeco"></div>
         </div>
 
-        <div id="weekdayRow">
+        <!-- 星期列 -->
+        <div class="weekday-row">
             <div class="weekday-header weekend">日</div>
             <div class="weekday-header">一</div>
             <div class="weekday-header">二</div>
@@ -1096,1381 +868,1190 @@
             <div class="weekday-header weekend">六</div>
         </div>
 
-        <div class="calendar-grid" id="calendarGrid">
-            <!-- JS Generated -->
-        </div>
+        <!-- 日曆網格 -->
+        <div class="calendar-grid" id="calendarGrid"></div>
 
-        <div class="footer-note" id="footerNote">
-            <div>時間可微調，其他時間請官方LINE詢問</div>
+        <!-- 下方備註區（視情況顯示或移入空白格） -->
+        <div class="footer-note-box" id="bottomFooterNote">
+            <div class="note-line-main">時間可微調，其他時間請官方LINE詢問</div>
             <div class="note-line-id">@231nwihu</div>
         </div>
     </div>
 
-    <!-- 1. 確認對話視窗 -->
-    <div class="modal-overlay" id="confirmModal">
-        <div class="modal-box">
-            <h3 id="confirmTitle">確認</h3>
-            <p id="confirmMessage">內容...</p>
-            <div class="modal-buttons">
-                <button class="btn btn-cancel" onclick="closeConfirmModal()">取消</button>
-                <button class="btn btn-confirm" id="confirmOkBtn">確定</button>
-            </div>
+    <div class="swipe-hint">← 左右滑動可切換月份 ｜ 點擊日期可設定休 / 進修 / 滿 →</div>
+</div>
+
+<!-- 1. 點擊日期：狀態與時段設定彈窗 -->
+<div class="modal-overlay" id="dayStatusModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="dayModalTitle">1月1日 設定</h3>
+            <button type="button" class="modal-close-x" onclick="closeDayStatusModal()">✕</button>
+        </div>
+
+        <div class="status-choices-grid" id="statusChoicesGrid"></div>
+
+        <div class="divider-label">編輯 / 恢復預約時段</div>
+
+        <div class="slot-checkbox-row" id="defaultSlotCheckboxes">
+            <label class="slot-check-pill"><input type="checkbox" value="9:30"> 9:30</label>
+            <label class="slot-check-pill"><input type="checkbox" value="13:00"> 13:00</label>
+            <label class="slot-check-pill"><input type="checkbox" value="18:30"> 18:30</label>
+        </div>
+
+        <div class="custom-slot-row">
+            <input type="text" id="customSlotInput" class="custom-slot-input" placeholder="自訂時間 (例 15:30)">
+            <button type="button" class="btn btn-secondary" style="flex:0 0 auto; padding:7px 12px;" onclick="addCustomCheckboxSlot()">加入</button>
+        </div>
+
+        <div class="modal-btn-row">
+            <button type="button" class="btn btn-secondary" onclick="closeDayStatusModal()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="applyDaySlots()">套用時段</button>
         </div>
     </div>
+</div>
 
-    <!-- 2. 單一時段操作視窗 (編輯時間 / 刪除 / 復原) -->
-    <div class="modal-overlay" id="slotActionModal">
-        <div class="modal-box">
-            <h3>管理時段</h3>
-            <div class="edit-slot-container">
-                <div class="edit-slot-row">
-                    <label for="editSlotInput">時間</label>
-                    <input type="time" id="editSlotInput">
+<!-- 2. 點擊單一時段：修改 / 劃掉 / 刪除彈窗 -->
+<div class="modal-overlay" id="slotActionModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="slotModalTitle">時段設定</h3>
+            <button type="button" class="modal-close-x" onclick="closeSlotActionModal()">✕</button>
+        </div>
+
+        <div class="custom-slot-row">
+            <input type="text" id="editSlotInput" class="custom-slot-input" placeholder="輸入時間 (例 14:00)">
+            <button type="button" class="btn btn-primary" style="flex:0 0 auto; padding:7px 14px;" onclick="actionSaveEdit()">修改</button>
+        </div>
+
+        <div class="modal-btn-row" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-secondary" id="toggleStrikeBtn" onclick="actionToggleDelete()">劃掉 (已約滿)</button>
+            <button type="button" class="btn btn-danger" onclick="actionRemoveSlot()">刪除此時段</button>
+        </div>
+    </div>
+</div>
+
+<!-- 3. 匯出圖片預覽、拖曳裁切與存入相簿彈窗 -->
+<div class="modal-overlay" id="exportPreviewModal">
+    <div class="modal-box preview-modal-box">
+        <div class="modal-header" style="margin-bottom:8px;">
+            <h3>預覽與裁切圖片</h3>
+            <button type="button" class="modal-close-x" onclick="closeExportPreview()">✕</button>
+        </div>
+
+        <!-- 備註位置調整 -->
+        <div class="note-pos-bar">
+            <span>備註位置</span>
+            <div class="note-pos-btns" id="notePosBtns">
+                <button type="button" class="pos-chip active" data-pos="auto" onclick="setMonthNotePos('auto')">自動</button>
+                <button type="button" class="pos-chip" data-pos="end" onclick="setMonthNotePos('end')">月底格</button>
+                <button type="button" class="pos-chip" data-pos="start" onclick="setMonthNotePos('start')">月初格</button>
+                <button type="button" class="pos-chip" data-pos="bottom" onclick="setMonthNotePos('bottom')">放下方</button>
+                <button type="button" class="pos-chip" data-pos="hide" onclick="setMonthNotePos('hide')">不顯示</button>
+            </div>
+        </div>
+
+        <!-- 拖曳裁切畫布 -->
+        <div class="crop-stage-wrap" id="cropStageWrap">
+            <div class="crop-inner" id="cropInner">
+                <img id="exportPreviewImg" alt="預約表預覽">
+                <div class="crop-box" id="cropBox">
+                    <div class="crop-handle nw" data-dir="nw"></div>
+                    <div class="crop-handle n" data-dir="n"></div>
+                    <div class="crop-handle ne" data-dir="ne"></div>
+                    <div class="crop-handle e" data-dir="e"></div>
+                    <div class="crop-handle se" data-dir="se"></div>
+                    <div class="crop-handle s" data-dir="s"></div>
+                    <div class="crop-handle sw" data-dir="sw"></div>
+                    <div class="crop-handle w" data-dir="w"></div>
                 </div>
             </div>
-            <div class="modal-buttons">
-                <button class="btn btn-danger-confirm" id="btnActionDelete" onclick="actionToggleDelete()">刪除</button>
-                <button class="btn btn-confirm" onclick="actionSaveEdit()">儲存修改</button>
-            </div>
-            <div style="margin-top: 10px;">
-                <button class="btn btn-cancel" style="width: 100%;" onclick="closeSlotActionModal()">取消</button>
-            </div>
+        </div>
+
+        <div class="crop-actions-row">
+            <button type="button" class="crop-mini-btn" onclick="applyCropSelection()">✂️ 套用裁切</button>
+            <button type="button" class="crop-mini-btn" onclick="captureCalendarCanvas()">↺ 重設裁切</button>
+        </div>
+
+        <div class="save-tip-text">拖拉白點可裁切大小，手機也可直接長按圖片存相簿</div>
+
+        <div class="modal-btn-row">
+            <button type="button" class="btn btn-secondary" onclick="closeExportPreview()">關閉</button>
+            <button type="button" class="btn btn-primary" onclick="saveImageToAlbum()">存入相簿</button>
         </div>
     </div>
+</div>
 
-    <!-- 3. 整日新增／復原時段視窗 -->
-    <div class="modal-overlay" id="restoreModal">
-        <div class="modal-box">
-            <h3>新增時段</h3>
-            <p style="margin-bottom: 8px;">請勾選或自訂要加入的時間：</p>
-            <div class="modal-options">
-                <!-- JS Generated -->
-            </div>
-            <div class="modal-buttons">
-                <button class="btn btn-cancel" onclick="closeRestoreModal()">取消</button>
-                <button class="btn btn-confirm" onclick="confirmRestore()">確定新增</button>
-            </div>
-        </div>
-    </div>
+<script>
+    const YEAR = 2027;
+    const defaultSlots = ["9:30", "13:00", "18:30"];
+    const STORAGE_KEY = "booking2027_cute_v3";
+    const NOTE_POS_STORAGE_KEY = "booking2027_notepos_v3";
 
-    <!-- 3.5. 點擊日期設定當日狀態視窗 (休 / 進修 / 滿 / 飛機 / 2月元寶) -->
-    <div class="modal-overlay" id="dayStatusModal">
-        <div class="modal-box">
-            <h3 id="dayStatusTitle">設定當日狀態</h3>
-            <p style="margin-bottom: 6px;">請選擇要顯示的狀態標記：</p>
-            <div class="status-picker-grid" id="statusPickerGrid">
-                <!-- JS 依月份動態生成 -->
-            </div>
-            <div id="statusRestoreRow" style="margin-bottom: 10px;">
-                <button class="btn btn-confirm" id="btnStatusManageSlots" style="width: 100%;" onclick="switchToRestoreFromStatus()">編輯／新增當日時段</button>
-            </div>
-            <div>
-                <button class="btn btn-cancel" style="width: 100%;" onclick="closeDayStatusModal()">取消</button>
-            </div>
-        </div>
-    </div>
+    // 2027 台灣國定假日（月-日，月從 0 起算）
+    const holidays2027 = new Set([
+        "0-1",                                      // 1/1 元旦
+        "1-5", "1-6", "1-7", "1-8", "1-9", "1-10",  // 2/5-2/10 農曆春節連假
+        "1-28", "2-1",                              // 2/28 和平紀念日及補假
+        "3-2", "3-4", "3-5", "3-6",                 // 清明兒童節連假
+        "3-30", "4-1", "4-3",                       // 5/1 勞動節連假
+        "5-9",                                      // 6/9 端午節
+        "8-15",                                     // 9/15 中秋節
+        "8-28",                                     // 9/28 教師節
+        "9-10", "9-11",                             // 10/10 國慶日及補假
+        "9-25",                                     // 10/25 臺灣光復節
+        "11-24", "11-25"                            // 12/25 行憲紀念日及補假
+    ]);
 
-    <!-- 4. 圖片預覽與拖曳裁切視窗 -->
-    <div class="modal-overlay" id="imagePreviewModal">
-        <div class="modal-box">
-            <div class="preview-modal-header">
-                <h3 id="previewModalTitle">預約表圖片已產生 🍓</h3>
-                <button class="btn-close-icon" onclick="closeImagePreviewModal()" aria-label="關閉">✕</button>
-            </div>
-            <div class="export-controls">
-                <div class="export-option-row">
-                    <span class="export-option-label">備註</span>
-                    <div class="export-option-group" id="notePosBtnGroup">
-                        <!-- 依當月空白格動態產生 -->
-                    </div>
-                </div>
-            </div>
-            <div class="crop-toolbar">
-                <span class="crop-hint">✂️ 拖曳圓點可自由裁切範圍</span>
-                <button class="btn-mini" onclick="resetCropBox()">重設</button>
-                <button class="btn-mini accent" id="btnApplyCrop" onclick="applyCropToPreview()">套用裁切</button>
-            </div>
-            <div class="preview-img-wrap">
-                <div class="crop-stage" id="cropStage">
-                    <img id="generatedPreviewImg" src="" alt="2027預約表預覽">
-                    <div class="crop-box" id="cropBox">
-                        <div class="crop-handle nw" data-dir="nw"></div>
-                        <div class="crop-handle ne" data-dir="ne"></div>
-                        <div class="crop-handle sw" data-dir="sw"></div>
-                        <div class="crop-handle se" data-dir="se"></div>
-                        <div class="crop-handle n" data-dir="n"></div>
-                        <div class="crop-handle s" data-dir="s"></div>
-                        <div class="crop-handle w" data-dir="w"></div>
-                        <div class="crop-handle e" data-dir="e"></div>
-                    </div>
-                </div>
-            </div>
-            <p class="preview-tip" id="previewTipText">📱 裁切好後點「<strong>存入相簿</strong>」，或按「套用裁切」後長按圖片儲存</p>
-            <div class="modal-buttons">
-                <button class="btn btn-cancel" style="flex: 0.7;" onclick="closeImagePreviewModal()">關閉</button>
-                <button class="btn btn-primary-dark" style="flex: 1.3;" id="btnShareImg" onclick="shareGeneratedImage()">存入相簿</button>
-            </div>
-        </div>
-    </div>
+    // 可愛插畫 SVG（含明確寬高與 xmlns，確保手機匯出圖片穩定顯示）
+    const CUTE_SVGS = {
+        redpacket: `<svg width="38" height="40" viewBox="0 0 40 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(-18 20 21)">
+                <!-- 紅包陰影 -->
+                <rect x="7.5" y="5.5" width="23" height="33" rx="3.5" fill="#7D5852" opacity="0.28"/>
+                <!-- 紅包主體 -->
+                <rect x="8.5" y="4" width="23" height="33" rx="3.5" fill="#F05449"/>
+                <!-- 底部封口弧線 -->
+                <path d="M9.8 36.4C15.2 34.2 24.8 34.2 30.2 36.4" stroke="#B8322A" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- 上方圓弧信封蓋 -->
+                <path d="M8.5 7.5C8.5 5.567 10.067 4 12 4H28C29.933 4 31.5 5.567 31.5 7.5V11.2C27.2 16.2 12.8 16.2 8.5 11.2V7.5Z" fill="#F5665B"/>
+                <path d="M8.7 11.3C13 16.2 27 16.2 31.3 11.3" stroke="#B8322A" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- 紅包外框 -->
+                <rect x="8.5" y="4" width="23" height="33" rx="3.5" stroke="#7A2B28" stroke-width="1.4"/>
+                <!-- 左上白色高光線條與小圓點 -->
+                <line x1="11.2" y1="6.4" x2="21.5" y2="6.4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="24.2" cy="6.4" r="0.95" fill="#FFFFFF"/>
+                <!-- 金幣陰影與金色 $ 硬幣 -->
+                <circle cx="19.6" cy="15.8" r="5.6" fill="#B8322A" opacity="0.32"/>
+                <circle cx="20" cy="15.2" r="5.6" fill="#FFE05D" stroke="#D99B26" stroke-width="1.2"/>
+                <circle cx="20" cy="15.2" r="4.1" stroke="#F2B830" stroke-width="0.9"/>
+                <line x1="20" y1="12.2" x2="20" y2="18.2" stroke="#E08E19" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M21.6 13.5C21.3 12.8 18.7 12.8 18.7 13.9C18.7 15.1 21.6 14.9 21.6 16.3C21.6 17.4 18.8 17.5 18.4 16.7" stroke="#E08E19" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+        </svg>`,
+        plane: `<svg width="42" height="36" viewBox="0 0 44 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(-12 22 19)">
+                <!-- 後方小水平尾翼 -->
+                <path d="M6 19.5L2.5 22.5C1.8 23.1 2.2 24.3 3.2 24.2L8.5 23.2" fill="#E6EEF5" stroke="#2D2A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- 上機翼 -->
+                <path d="M22 14.5L26 6.2C26.7 4.8 28.8 5.2 28.9 6.8L29.2 14.5" fill="#F2F6FA" stroke="#2D2A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- 可愛卡通客機主體（機頭朝右） -->
+                <path d="M8.5 15.5L6.5 9.8C6.1 8.6 7.3 7.6 8.4 8.2L14.5 14.2C21 13.5 32.5 14.2 38.2 17.2C41.2 18.8 41.2 22.4 37.8 23.6C31.5 25.8 17.5 25.6 9.5 23.6C7 23 6.5 19.5 8.5 15.5Z" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.9" stroke-linejoin="round"/>
+                <!-- 粉色機身流線條紋 -->
+                <path d="M9.5 19.5C17 20.6 25.5 20.6 31.2 20" stroke="#F4A4B8" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- 水藍色駕駛艙玻璃（朝右） -->
+                <path d="M28.2 15.8C32.5 16.2 36.8 17.3 38.8 18.8C39.4 19.3 39 20.3 38.2 20.4C34.5 20.8 30.2 20.4 27.6 19.4C26.7 19 26.8 15.7 28.2 15.8Z" fill="#9EE2F5" stroke="#2D2A2E" stroke-width="1.6" stroke-linejoin="round"/>
+                <!-- 可愛小機窗 -->
+                <rect x="14.5" y="16.4" width="3" height="2.8" rx="1.1" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.4"/>
+                <rect x="19.5" y="16.6" width="3" height="2.8" rx="1.1" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.4"/>
+                <!-- 前方下機翼與小引擎 -->
+                <path d="M22.5 22.2L15.2 31.2C14.1 32.5 15.6 34.2 17.2 33.4L27.8 24.4" fill="#FFFFFF" stroke="#2D2A2E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18.2 28.5C19.2 29.8 21.8 29.5 22.8 28.2" stroke="#8C96A0" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+        </svg>`
+    };
 
-    <!-- 輕量提示浮標 -->
-    <div class="toast-banner" id="toastBanner"></div>
+    // 韓系軟萌無邊框（Lineless）1-12月專屬季節插畫（參考奶油星星小熊與纖細植物花卉風格）
+    function getMonthCuteBanner(monthIndex, themeColors) {
+        const c1 = themeColors.accent;
+        const c2 = themeColors.rest;
+        const txt = themeColors.primary;
 
-    <script>
-        const year = 2027;
-        const weekdaySlots = ["10:00", "13:20", "18:30"];
-        const weekendSlots = ["10:00", "13:00", "15:30"];
-        const holidays2027 = new Set([
-            "0-1",
-            "1-5", "1-6", "1-7", "1-8", "1-9", "1-10",
-            "1-28", "2-1",
-            "3-2", "3-4", "3-5", "3-6",
-            "3-30", "4-1",
-            "5-9",
-            "8-15", "8-28",
-            "9-10", "9-11", "9-25",
-            "11-24", "11-25"
-        ]);
-        const NOTE_TEXT = "時間可微調，其他時間請官方LINE詢問";
-        const NOTE_LINE_ID = "@231nwihu";
-        const NOTE_HTML = `<div>${NOTE_TEXT}</div><div class="note-line-id">${NOTE_LINE_ID}</div>`;
+        // 通用軟萌小白熊 / 小白兔探頭元件（無黑框、粉嫩腮紅）
+        const peekingBunny = (earDeco = '') => `
+            <svg width="56" height="32" viewBox="0 0 56 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="21" cy="11" rx="4.2" ry="9.5" transform="rotate(-8 21 11)" fill="#FFFFFF"/>
+                <ellipse cx="21" cy="11" rx="2.1" ry="6" transform="rotate(-8 21 11)" fill="#FFD6E0"/>
+                <ellipse cx="35" cy="11" rx="4.2" ry="9.5" transform="rotate(8 35 11)" fill="#FFFFFF"/>
+                <ellipse cx="35" cy="11" rx="2.1" ry="6" transform="rotate(8 35 11)" fill="#FFD6E0"/>
+                <path d="M13 32C13 21.5 19.5 16 28 16C36.5 16 43 21.5 43 32H13Z" fill="#FFFFFF"/>
+                <circle cx="23.5" cy="24.5" r="1.5" fill="${txt}"/>
+                <circle cx="32.5" cy="24.5" r="1.5" fill="${txt}"/>
+                <ellipse cx="28" cy="25.8" rx="1.3" ry="0.9" fill="#FF9EB5"/>
+                <ellipse cx="19.5" cy="26.5" rx="2.6" ry="1.4" fill="#FFD1DC" opacity="0.8"/>
+                <ellipse cx="36.5" cy="26.5" rx="2.6" ry="1.4" fill="#FFD1DC" opacity="0.8"/>
+                ${earDeco}
+            </svg>`;
 
-        // 可愛插畫 SVG（含明確寬高確保匯出圖片不消失）
-        const CUTE_SVGS = {
-            // 2月限定 可愛金元寶
-            ingot: `<svg width="44" height="36" viewBox="0 0 68 54" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="34" cy="21" rx="15" ry="11" fill="#FFE680" stroke="#C98A2C" stroke-width="2.4"/>
-                <path d="M24 18C27 14 33 13 39 14.5" stroke="#FFF9D6" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M7 22C7 19.5 10.5 18 14 19.5C20 22 27 23.5 34 23.5C41 23.5 48 22 54 19.5C57.5 18 61 19.5 61 22C60 36 49 45 34 45C19 45 8 36 7 22Z" fill="#FFD24C" stroke="#C98A2C" stroke-width="2.4" stroke-linejoin="round"/>
-                <path d="M14 25.5C20.5 28 27 29.2 34 29.2C41 29.2 47.5 28 54 25.5" stroke="#FFF4B8" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M17 35C22 39 28 41 34 41C40 41 46 39 51 35" stroke="#E8A435" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M55 8L56.2 11.2L59.5 12.4L56.2 13.6L55 16.8L53.8 13.6L50.5 12.4L53.8 11.2L55 8Z" fill="#FFD24C"/>
-            </svg>`,
-            // 出遊玩 可愛小飛機
-            plane: `<svg width="44" height="40" viewBox="0 0 68 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="15" cy="46" r="5" fill="#E3F1FC"/>
-                <circle cx="21" cy="45" r="6" fill="#E3F1FC"/>
-                <circle cx="27" cy="47" r="4.5" fill="#E3F1FC"/>
-                <path d="M27 25L20 14L28 15L36 22" fill="#9CC9ED" stroke="#5A7D9A" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M15 31L11 21L18 22L22 28" fill="#F29B9B" stroke="#5A7D9A" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M14 33C13 30 16 27 21 26L46 19C53 17 58 19.5 59 23C60 26.5 56 30.5 49 32.5L24 39.5C18 41 15 36.5 14 33Z" fill="#FFFFFF" stroke="#5A7D9A" stroke-width="2.4" stroke-linejoin="round"/>
-                <path d="M51 18.5C55.5 18.2 58.3 20.2 59 23C59.6 25.5 57.5 28.5 53.5 30.5L51 18.5Z" fill="#F29B9B"/>
-                <circle cx="42" cy="25" r="2.2" fill="#8CC2ED"/>
-                <circle cx="35" cy="27" r="2.2" fill="#8CC2ED"/>
-                <circle cx="28" cy="29" r="2.2" fill="#8CC2ED"/>
-                <path d="M35 31L29 45L37 44L44 29" fill="#9CC9ED" stroke="#5A7D9A" stroke-width="2.2" stroke-linejoin="round"/>
-            </svg>`
-        };
+        const peekingBear = (hatDeco = '') => `
+            <svg width="56" height="32" viewBox="0 0 56 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="17.5" cy="15.5" r="5.2" fill="#FFFFFF"/>
+                <circle cx="17.5" cy="15.5" r="2.6" fill="#F5E1E6"/>
+                <circle cx="38.5" cy="15.5" r="5.2" fill="#FFFFFF"/>
+                <circle cx="38.5" cy="15.5" r="2.6" fill="#F5E1E6"/>
+                <path d="M13 32C13 21 19.5 15 28 15C36.5 15 43 21 43 32H13Z" fill="#FFFFFF"/>
+                <circle cx="23.2" cy="24" r="1.55" fill="${txt}"/>
+                <circle cx="32.8" cy="24" r="1.55" fill="${txt}"/>
+                <ellipse cx="28" cy="25.3" rx="1.5" ry="1" fill="${c2}"/>
+                <ellipse cx="19.2" cy="26.2" rx="2.6" ry="1.4" fill="#FFD1DC" opacity="0.8"/>
+                <ellipse cx="36.8" cy="26.2" rx="2.6" ry="1.4" fill="#FFD1DC" opacity="0.8"/>
+                ${hatDeco}
+            </svg>`;
 
-        // 季節主題色設定：1~5月草莓粉、6~9月寶寶藍、10~12月楓葉色
-        const SEASON_THEMES = {
-            strawberry: {
-                emoji: '🍓',
-                vars: {
-                    '--bg-color': '#FDF6F7',
-                    '--card-bg': '#FFFFFF',
-                    '--primary-text': '#6E4A52',
-                    '--secondary-text': '#A4868D',
-                    '--accent-color': '#D89AA3',
-                    '--accent-hover': '#C8848E',
-                    '--danger-color': '#D96B78',
-                    '--danger-hover': '#C45764',
-                    '--deleted-bg': '#F2E6E8',
-                    '--deleted-text': '#C4B0B4',
-                    '--border-color': '#ECD8DC',
-                    '--input-bg': '#FFFBFB',
-                    '--modal-bg': '#FFFEFE',
-                    '--overlay-bg': 'rgba(110, 74, 82, 0.45)',
-                    '--modal-shadow': '0 20px 40px rgba(110, 74, 82, 0.22)',
-                    '--shadow': '0 2px 8px rgba(110, 74, 82, 0.08)',
-                    '--banner-bg': '#F9E6EA',
-                    '--banner-title': '#CC7E91',
-                    '--bear-stroke': '#C88394',
-                    '--star-fill': '#FFF3CC',
-                    '--star-accent': '#FCE7AC',
-                    '--rest-color': '#CC7E91',
-                    '--study-color': '#B56578',
-                    '--full-color': '#D96B78'
-                }
+        // 12個月份各自的左右角落軟萌簡約裝飾
+        const monthsArt = [
+            // 1月：元旦大吉小橘子 + 奶油星星
+            {
+                left: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 10L26.5 21L38 22L29 29.5L31.8 41L22 34.8L12.2 41L15 29.5L6 22L17.5 21L22 10Z" fill="#FFF3C4"/>
+                    <circle cx="54" cy="56" r="8.5" fill="#FFB35C"/>
+                    <ellipse cx="56" cy="46.5" rx="3.5" ry="1.8" transform="rotate(-18 56 46.5)" fill="#88C48A"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M62 34L64.8 41.2L72.5 41.8L66.6 46.8L68.4 54.4L62 50.2L55.6 54.4L57.4 46.8L51.5 41.8L59.2 41.2L62 34Z" fill="#FFF3C4"/>
+                    <circle cx="42" cy="20" r="3" fill="${c1}" opacity="0.45"/>
+                </svg>`,
+                mascot: peekingBunny(`<circle cx="28" cy="14.5" r="4" fill="#FFA94D"/><ellipse cx="29.5" cy="10.2" rx="2.2" ry="1.1" transform="rotate(-15 29.5 10.2)" fill="#7DC282"/>`)
             },
-            babyBlue: {
-                emoji: '🩵',
-                vars: {
-                    '--bg-color': '#F2F7FB',
-                    '--card-bg': '#FFFFFF',
-                    '--primary-text': '#485E73',
-                    '--secondary-text': '#859AAD',
-                    '--accent-color': '#8FB6D9',
-                    '--accent-hover': '#79A4CC',
-                    '--danger-color': '#D97B82',
-                    '--danger-hover': '#C4666D',
-                    '--deleted-bg': '#E6EEF5',
-                    '--deleted-text': '#AEBFCE',
-                    '--border-color': '#D5E3F0',
-                    '--input-bg': '#F9FCFF',
-                    '--modal-bg': '#FDFEFF',
-                    '--overlay-bg': 'rgba(72, 94, 115, 0.45)',
-                    '--modal-shadow': '0 20px 40px rgba(72, 94, 115, 0.22)',
-                    '--shadow': '0 2px 8px rgba(72, 94, 115, 0.08)',
-                    '--banner-bg': '#E3EFF9',
-                    '--banner-title': '#6F9EC9',
-                    '--bear-stroke': '#78A2C9',
-                    '--star-fill': '#FFF5D1',
-                    '--star-accent': '#FDE8AE',
-                    '--rest-color': '#6F9EC9',
-                    '--study-color': '#5280AB',
-                    '--full-color': '#426B94'
-                }
+            // 2月：過年小燈籠枝枒 + 梅花小點
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M-2 22C16 20 32 25 46 34" stroke="#9C7A6B" stroke-width="1.6" stroke-linecap="round"/>
+                    <line x1="22" y1="22" x2="22" y2="30" stroke="#D99B26" stroke-width="1.3"/>
+                    <rect x="14" y="30" width="16" height="19" rx="7" fill="#F26B6B"/>
+                    <line x1="17" y1="30" x2="17" y2="49" stroke="#FFD670" stroke-width="0.9" opacity="0.7"/>
+                    <line x1="27" y1="30" x2="27" y2="49" stroke="#FFD670" stroke-width="0.9" opacity="0.7"/>
+                    <line x1="22" y1="49" x2="22" y2="55" stroke="#FFD670" stroke-width="1.4" stroke-linecap="round"/>
+                    <circle cx="43" cy="22" r="3.2" fill="#FF9EB5"/>
+                    <circle cx="49" cy="24" r="3.2" fill="#FF9EB5"/>
+                    <circle cx="46" cy="18" r="3.2" fill="#FF9EB5"/>
+                    <circle cx="46" cy="22" r="1.6" fill="#FFE066"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="58" cy="24" r="3.5" fill="#FF9EB5"/>
+                    <circle cx="64" cy="26" r="3.5" fill="#FF9EB5"/>
+                    <circle cx="61" cy="20" r="3.5" fill="#FF9EB5"/>
+                    <circle cx="61" cy="24.5" r="1.6" fill="#FFE066"/>
+                    <circle cx="44" cy="54" r="5" fill="#FFE066" opacity="0.7"/>
+                </svg>`,
+                mascot: peekingBunny(`<circle cx="28" cy="16" r="3.2" fill="#F26B6B"/><circle cx="28" cy="16" r="1.2" fill="#FFE066"/>`)
             },
-            maple: {
-                emoji: '🍁',
-                vars: {
-                    '--bg-color': '#FBF4EE',
-                    '--card-bg': '#FFFFFF',
-                    '--primary-text': '#6E4736',
-                    '--secondary-text': '#A68373',
-                    '--accent-color': '#CF8563',
-                    '--accent-hover': '#BC7250',
-                    '--danger-color': '#C85A4B',
-                    '--danger-hover': '#B34839',
-                    '--deleted-bg': '#F0E3DA',
-                    '--deleted-text': '#C4AEA0',
-                    '--border-color': '#EAD7C9',
-                    '--input-bg': '#FFFAF6',
-                    '--modal-bg': '#FFFDFA',
-                    '--overlay-bg': 'rgba(110, 71, 54, 0.45)',
-                    '--modal-shadow': '0 20px 40px rgba(110, 71, 54, 0.22)',
-                    '--shadow': '0 2px 8px rgba(110, 71, 54, 0.08)',
-                    '--banner-bg': '#F5E4D7',
-                    '--banner-title': '#C47754',
-                    '--bear-stroke': '#BA7454',
-                    '--star-fill': '#FFF2C9',
-                    '--star-accent': '#FBE3A2',
-                    '--rest-color': '#C47754',
-                    '--study-color': '#A85B39',
-                    '--full-color': '#C85A4B'
-                }
+            // 3月：春日櫻花枝枒 + 飄落櫻花瓣
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M-2 46C15 42 29 33 41 20" stroke="#9C7E76" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="22" cy="34" r="4" fill="#FFB8CC"/><circle cx="28" cy="36" r="4" fill="#FFB8CC"/><circle cx="25" cy="30" r="4" fill="#FFB8CC"/><circle cx="25" cy="34.5" r="1.8" fill="#FFF099"/>
+                    <circle cx="38" cy="19" r="3.6" fill="#FFC9D8"/><circle cx="44" cy="21" r="3.6" fill="#FFC9D8"/><circle cx="41" cy="15" r="3.6" fill="#FFC9D8"/><circle cx="41" cy="19.5" r="1.6" fill="#FFF099"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="58" cy="24" rx="4.2" ry="2.4" transform="rotate(28 58 24)" fill="#FFB8CC"/>
+                    <ellipse cx="44" cy="52" rx="3.8" ry="2.2" transform="rotate(-22 44 52)" fill="#FFC9D8"/>
+                    <ellipse cx="70" cy="48" rx="3.5" ry="2" transform="rotate(15 70 48)" fill="#FFB8CC"/>
+                </svg>`,
+                mascot: peekingBunny(`<circle cx="35" cy="15" r="3" fill="#FFB8CC"/><circle cx="38.5" cy="16.5" r="3" fill="#FFB8CC"/><circle cx="36.5" cy="16.5" r="1.3" fill="#FFF099"/>`)
+            },
+            // 4月：嫩綠小草與奶油黃小花（參考圖二纖細植物風）
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M-2 48C14 46 27 40 38 30" stroke="#7BA67E" stroke-width="1.6" stroke-linecap="round"/>
+                    <ellipse cx="18" cy="40" rx="5" ry="2.2" transform="rotate(-32 18 40)" fill="#96C298"/>
+                    <ellipse cx="26" cy="46" rx="5" ry="2.2" transform="rotate(22 26 46)" fill="#96C298"/>
+                    <circle cx="38" cy="27" r="4" fill="#FFE680"/><circle cx="43" cy="30" r="4" fill="#FFE680"/><circle cx="37" cy="33" r="4" fill="#FFE680"/><circle cx="40" cy="30" r="2" fill="#FFFFFF"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="58" cy="22" r="4.2" fill="#FFE680"/><circle cx="64" cy="24" r="4.2" fill="#FFE680"/><circle cx="60" cy="28" r="4.2" fill="#FFE680"/><circle cx="61" cy="24.5" r="2.1" fill="#FFFFFF"/>
+                    <circle cx="68" cy="52" r="3.2" fill="#FFE680"/><circle cx="72" cy="54" r="3.2" fill="#FFE680"/><circle cx="70" cy="53" r="1.5" fill="#FFFFFF"/>
+                </svg>`,
+                mascot: peekingBunny(`<path d="M28 16C28 11 32 8 36 10C34 14 31 16 28 16Z" fill="#88C28B"/>`)
+            },
+            // 5月：母親節粉紅康乃馨花束 + 小愛心
+            {
+                left: `<svg width="92" height="74" viewBox="0 0 92 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 68L26 38" stroke="#7DA87B" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M20 52L11 47" stroke="#7DA87B" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M17 57L27 54" stroke="#7DA87B" stroke-width="1.6" stroke-linecap="round"/>
+                    <!-- 蓬鬆粉紅康乃馨 -->
+                    <circle cx="23" cy="33" r="6" fill="#FF8FA8"/>
+                    <circle cx="31" cy="34" r="6" fill="#FF8FA8"/>
+                    <circle cx="27" cy="27" r="6.5" fill="#FFA6BA"/>
+                    <circle cx="27" cy="32" r="4.5" fill="#FF7091"/>
+                    <path d="M22 38L27 42L32 38Z" fill="#7DA87B"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M58 26C58 23.5 61.5 23.5 61.5 26C61.5 23.5 65 23.5 65 26C65 29.2 61.5 31.5 61.5 31.5C61.5 31.5 58 29.2 58 26Z" fill="#FF85A1"/>
+                    <circle cx="48" cy="52" r="4.5" fill="#FFA6BA"/>
+                    <circle cx="53" cy="53" r="4.5" fill="#FF8FA8"/>
+                    <circle cx="50.5" cy="49" r="4.5" fill="#FFC2D1"/>
+                </svg>`,
+                mascot: peekingBunny(`<circle cx="20" cy="14" r="3.5" fill="#FF8FA8"/><circle cx="23" cy="15.5" r="3" fill="#FFA6BA"/>`)
+            },
+            // 6月：寶寶藍晴空 + 奶油格子大星星與小星星（還原第一張韓系經典風）
+            {
+                left: `<svg width="92" height="74" viewBox="0 0 92 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24 6L30.5 22L48 23.5L34.5 34.5L38.8 51.5L24 42L9.2 51.5L13.5 34.5L0 23.5L17.5 22L24 6Z" fill="#FFF3C4"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M62 34L65.2 42.5L74.5 43.2L67.4 49L69.6 58L62 53L54.4 58L56.6 49L49.5 43.2L58.8 42.5L62 34Z" fill="#FFF3C4"/>
+                </svg>`,
+                mascot: peekingBear()
+            },
+            // 7月：盛夏貝殼海星 + 小水滴
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M25 18L28.5 27.5L38.5 28.2L30.8 34.6L33.2 44.2L25 38.8L16.8 44.2L19.2 34.6L11.5 28.2L21.5 27.5L25 18Z" fill="#FFE08C"/>
+                    <path d="M52 46C52 46 47 52.5 47 55.5C47 58.3 49.2 60.5 52 60.5C54.8 60.5 57 58.3 57 55.5C57 52.5 52 46 52 46Z" fill="#A6DCFA"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 22C60 22 56 27 56 29.5C56 31.7 57.8 33.5 60 33.5C62.2 33.5 64 31.7 64 29.5C64 27 60 22 60 22Z" fill="#A6DCFA"/>
+                    <circle cx="48" cy="52" r="4" fill="#FFFFFF" opacity="0.85"/>
+                </svg>`,
+                mascot: peekingBear()
+            },
+            // 8月：夏夜彎月 + 閃亮星星
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M28 16C20 18 15 26 17 35C19 44 28 49 37 47C30 45 25 39 24 32C23 25 25 19 28 16Z" fill="#FFE885"/>
+                    <circle cx="42" cy="24" r="2.2" fill="#FFF6C4"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 20L62.5 26.5L69.5 27L64 31.5L65.8 38.2L60 34.4L54.2 38.2L56 31.5L50.5 27L57.5 26.5L60 20Z" fill="#FFF3B8"/>
+                    <circle cx="48" cy="52" r="2.5" fill="#FFFFFF" opacity="0.9"/>
+                </svg>`,
+                mascot: peekingBear()
+            },
+            // 9月：中秋暖黃滿月 + 桂花小點 + 玉兔
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="26" cy="34" r="16" fill="#FFE680"/>
+                    <ellipse cx="44" cy="48" rx="9" ry="4" fill="#FFFFFF" opacity="0.85"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="58" cy="24" r="2.4" fill="#FFCA57"/>
+                    <circle cx="64" cy="28" r="2" fill="#FFCA57"/>
+                    <circle cx="54" cy="30" r="2.2" fill="#FFCA57"/>
+                    <circle cx="62" cy="50" r="2.5" fill="#FFCA57"/>
+                </svg>`,
+                mascot: peekingBunny()
+            },
+            // 10月：暖秋楓葉枝枒 + 飄落小楓葉
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M-2 36C14 35 28 31 39 24" stroke="#9E6B52" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M24 22L27 27L32 26L29 31L31 35L25 33L21 37L22 31L17 28L22 27L24 22Z" fill="#E87A4D"/>
+                    <circle cx="42" cy="48" r="3" fill="#F2A359" opacity="0.7"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 22L62.5 26.5L67.5 26L64.5 30L66 34L61 32L57 35L58 30L54 27L58.5 26.5L60 22Z" fill="#F0944D"/>
+                    <ellipse cx="52" cy="54" rx="4" ry="2.2" transform="rotate(-20 52 54)" fill="#E87A4D" opacity="0.75"/>
+                </svg>`,
+                mascot: peekingBear()
+            },
+            // 11月：晚秋橡果小果實 + 暖黃落葉
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="26" cy="36" rx="7" ry="8.5" transform="rotate(-18 26 36)" fill="#E6A96C"/>
+                    <path d="M18 31C21 26 29 25 33 29L18 31Z" fill="#8F5B3C"/>
+                    <path d="M24 26L23 22" stroke="#8F5B3C" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="60" cy="26" rx="5.5" ry="2.8" transform="rotate(24 60 26)" fill="#E69D5C"/>
+                    <ellipse cx="50" cy="52" rx="4.5" ry="2.4" transform="rotate(-18 50 52)" fill="#D98245" opacity="0.8"/>
+                </svg>`,
+                mascot: peekingBear()
+            },
+            // 12月：聖誕小樹 + 飄雪 + 聖誕帽小熊
+            {
+                left: `<svg width="90" height="74" viewBox="0 0 90 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24 16L13 34H19L10 49H38L29 34H35L24 16Z" fill="#7FB883"/>
+                    <rect x="21.5" y="49" width="5" height="6" rx="1" fill="#9E6B52"/>
+                    <circle cx="24" cy="14" r="2.8" fill="#FFE066"/>
+                    <circle cx="44" cy="24" r="2.2" fill="#FFFFFF"/>
+                </svg>`,
+                right: `<svg width="86" height="74" viewBox="0 0 86 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="58" cy="22" r="2.6" fill="#FFFFFF"/>
+                    <circle cx="68" cy="38" r="2.2" fill="#FFFFFF"/>
+                    <circle cx="50" cy="50" r="2.8" fill="#FFFFFF"/>
+                </svg>`,
+                mascot: peekingBear(`<path d="M21 15L28 5L35 15H21Z" fill="#E85D6B"/><rect x="20" y="13.5" width="16" height="3.2" rx="1.6" fill="#FFFFFF"/><circle cx="28" cy="4.5" r="2.2" fill="#FFFFFF"/>`)
             }
-        };
-
-        // 1~12月 每月專屬韓系軟萌小插畫（相容 html2canvas 匯出高畫質圖片）
-        const MONTHLY_MASCOTS = [
-            // 1月：元旦新年小熊＋幸運小橘子
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="18" r="7.5" fill="#FFFFFF"/>
-                <circle cx="46" cy="18" r="7.5" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="31" rx="18" ry="15" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="48" rx="19" ry="10" fill="#FFFFFF"/>
-                <circle cx="34" cy="13" r="5.5" fill="#FFB35C"/>
-                <path d="M34 7.5C35.5 5 38.5 5 39.5 7C37.5 8 35.5 8 34 7.5Z" fill="#7AC27E"/>
-                <circle cx="29" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="34" cy="31.5" r="1.1" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <path d="M29 41L34 43.5L39 41L39 45.5L34 43.5L29 45.5Z" fill="var(--banner-title)"/>
-            </svg>`,
-            // 2月：甜蜜愛心垂耳小兔
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="22" cy="22" rx="5.5" ry="13" transform="rotate(-14 22 22)" fill="#FFFFFF"/>
-                <ellipse cx="46" cy="22" rx="5.5" ry="13" transform="rotate(14 46 22)" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="28" rx="17" ry="14" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="46" rx="18" ry="11" fill="#FFFFFF"/>
-                <circle cx="29" cy="27" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="27" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="30.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.9"/>
-                <ellipse cx="42.5" cy="30.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.9"/>
-                <path d="M34 47C34 47 26.5 42 26.5 37.5C26.5 35 28.5 33.5 30.8 33.5C32.3 33.5 33.4 34.4 34 35.4C34.6 34.4 35.7 33.5 37.2 33.5C39.5 33.5 41.5 35 41.5 37.5C41.5 42 34 47 34 47Z" fill="#F28B9E"/>
-            </svg>`,
-            // 3月：春日櫻花小熊
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="18" r="7.5" fill="#FFFFFF"/>
-                <circle cx="46" cy="18" r="7.5" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="31" rx="18" ry="15" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="48" rx="19" ry="10" fill="#FFFFFF"/>
-                <circle cx="29" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="34" cy="31.5" r="1.1" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <circle cx="46" cy="14" r="3.2" fill="#FFB7C5"/>
-                <circle cx="51" cy="17.5" r="3.2" fill="#FFB7C5"/>
-                <circle cx="49" cy="23" r="3.2" fill="#FFB7C5"/>
-                <circle cx="43" cy="23" r="3.2" fill="#FFB7C5"/>
-                <circle cx="41" cy="17.5" r="3.2" fill="#FFB7C5"/>
-                <circle cx="46" cy="19" r="2" fill="#FFE28A"/>
-            </svg>`,
-            // 4月：春天嫩葉小黃雞
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M34 13C31 9 27 9.5 26.5 12C29 13 32 13.5 34 13Z" fill="#82C785"/>
-                <path d="M34 13C37 9 41 9.5 41.5 12C39 13 36 13.5 34 13Z" fill="#82C785"/>
-                <ellipse cx="34" cy="33" rx="19" ry="18" fill="#FFF2B8"/>
-                <ellipse cx="16" cy="35" rx="4.5" ry="7" transform="rotate(18 16 35)" fill="#FFE68A"/>
-                <ellipse cx="52" cy="35" rx="4.5" ry="7" transform="rotate(-18 52 35)" fill="#FFE68A"/>
-                <circle cx="28.5" cy="30" r="1.9" fill="#6E5448"/>
-                <circle cx="39.5" cy="30" r="1.9" fill="#6E5448"/>
-                <ellipse cx="34" cy="33.5" rx="3" ry="2" fill="#FFA654"/>
-                <ellipse cx="24.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9B8C4" opacity="0.8"/>
-                <ellipse cx="43.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9B8C4" opacity="0.8"/>
-            </svg>`,
-            // 5月：甜美草莓小熊
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="17" r="7.2" fill="#FFFFFF"/>
-                <circle cx="46" cy="17" r="7.2" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="29" rx="17.5" ry="14.5" fill="#FFFFFF"/>
-                <circle cx="29" cy="28" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="28" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="31.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="31.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <path d="M26 38C26 34.5 29.5 33 34 33C38.5 33 42 34.5 42 38C42 44 37.5 49.5 34 51C30.5 49.5 26 44 26 38Z" fill="#F0758A"/>
-                <path d="M29 34L34 37L39 34L36.5 32.5L34 34.5L31.5 32.5Z" fill="#7BC47F"/>
-                <circle cx="31.5" cy="40" r="0.9" fill="#FFF5D6"/>
-                <circle cx="36.5" cy="40" r="0.9" fill="#FFF5D6"/>
-                <circle cx="34" cy="44.5" r="0.9" fill="#FFF5D6"/>
-            </svg>`,
-            // 6月：初夏微笑軟綿雲朵
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="24" cy="24" r="11" fill="#FFFFFF"/>
-                <circle cx="36" cy="20" r="13" fill="#FFFFFF"/>
-                <circle cx="47" cy="25" r="10" fill="#FFFFFF"/>
-                <rect x="15" y="23" width="40" height="16" rx="8" fill="#FFFFFF"/>
-                <circle cx="30" cy="28" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="40" cy="28" r="1.9" fill="var(--bear-stroke)"/>
-                <path d="M33 30.5C34 32 36 32 37 30.5" stroke="var(--bear-stroke)" stroke-width="1.8" stroke-linecap="round"/>
-                <ellipse cx="26" cy="31" rx="2.6" ry="1.5" fill="#F9C5D1" opacity="0.8"/>
-                <ellipse cx="44" cy="31" rx="2.6" ry="1.5" fill="#F9C5D1" opacity="0.8"/>
-                <path d="M24 43C24 43 22 46 22 47.5C22 48.6 22.9 49.5 24 49.5C25.1 49.5 26 48.6 26 47.5C26 46 24 43 24 43Z" fill="#8FC5F0"/>
-                <path d="M44 43C44 43 42 46 42 47.5C42 48.6 42.9 49.5 44 49.5C45.1 49.5 46 48.6 46 47.5C46 46 44 43 44 43Z" fill="#8FC5F0"/>
-            </svg>`,
-            // 7月：仲夏軟萌小白海豹＋小貝殼
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="34" cy="33" rx="21" ry="16" fill="#FFFFFF"/>
-                <ellipse cx="14" cy="38" rx="6" ry="3.5" transform="rotate(-20 14 38)" fill="#FFFFFF"/>
-                <ellipse cx="54" cy="38" rx="6" ry="3.5" transform="rotate(20 54 38)" fill="#FFFFFF"/>
-                <circle cx="28" cy="28" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="40" cy="28" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="34" cy="31.5" rx="3.2" ry="2.2" fill="#F2F7FB"/>
-                <circle cx="34" cy="30.5" r="1.2" fill="var(--bear-stroke)"/>
-                <ellipse cx="24" cy="31.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.8"/>
-                <ellipse cx="44" cy="31.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.8"/>
-                <path d="M34 38L29 44H39L34 38Z" fill="#F5D0A9"/>
-                <circle cx="34" cy="37.5" r="3.8" fill="#FFB5C5"/>
-            </svg>`,
-            // 8月：夏夜星月小熊
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="18" r="7.5" fill="#FFFFFF"/>
-                <circle cx="46" cy="18" r="7.5" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="31" rx="18" ry="15" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="48" rx="19" ry="10" fill="#FFFFFF"/>
-                <circle cx="29" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <path d="M34 35L35.8 38.8L40 39.4L37 42.3L37.7 46.5L34 44.5L30.3 46.5L31 42.3L28 39.4L32.2 38.8L34 35Z" fill="#FFE082"/>
-            </svg>`,
-            // 9月：中秋滿月小白兔
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="44" cy="24" r="15" fill="#FFF1B8"/>
-                <ellipse cx="25" cy="18" rx="4.5" ry="12" transform="rotate(-10 25 18)" fill="#FFFFFF"/>
-                <ellipse cx="35" cy="18" rx="4.5" ry="12" transform="rotate(10 35 18)" fill="#FFFFFF"/>
-                <ellipse cx="30" cy="32" rx="15" ry="13" fill="#FFFFFF"/>
-                <ellipse cx="30" cy="47" rx="16" ry="9" fill="#FFFFFF"/>
-                <circle cx="26" cy="31" r="1.8" fill="var(--bear-stroke)"/>
-                <circle cx="34" cy="31" r="1.8" fill="var(--bear-stroke)"/>
-                <ellipse cx="23" cy="34" rx="2.4" ry="1.4" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="37" cy="34" rx="2.4" ry="1.4" fill="#F9C5D1" opacity="0.85"/>
-            </svg>`,
-            // 10月：暖秋楓葉小熊
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="18" r="7.5" fill="#FFFFFF"/>
-                <circle cx="46" cy="18" r="7.5" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="31" rx="18" ry="15" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="48" rx="19" ry="10" fill="#FFFFFF"/>
-                <circle cx="29" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <path d="M34 34L36.5 38.5L41.5 37.5L39 42L42 45.5L34 45.5L26 45.5L29 42L26.5 37.5L31.5 38.5L34 34Z" fill="#DF7A53"/>
-            </svg>`,
-            // 11月：秋日橡果小熊
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="18" r="7.5" fill="#FFFFFF"/>
-                <circle cx="46" cy="18" r="7.5" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="31" rx="18" ry="15" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="48" rx="19" ry="10" fill="#FFFFFF"/>
-                <circle cx="29" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="30" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="33.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="34" cy="43" rx="6" ry="6.5" fill="#E8B882"/>
-                <path d="M27.5 40.5C27.5 37.5 30.5 36 34 36C37.5 36 40.5 37.5 40.5 40.5H27.5Z" fill="#9E6344"/>
-            </svg>`,
-            // 12月：聖誕帽小熊
-            `<svg width="52" height="44" viewBox="0 0 68 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="22" cy="21" r="7.2" fill="#FFFFFF"/>
-                <circle cx="46" cy="21" r="7.2" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="33" rx="18" ry="14.5" fill="#FFFFFF"/>
-                <ellipse cx="34" cy="49" rx="19" ry="9" fill="#FFFFFF"/>
-                <path d="M25 20L35 6L43 20H25Z" fill="#E66A6A"/>
-                <rect x="23" y="18" width="22" height="4.5" rx="2.2" fill="#FFFFFF"/>
-                <circle cx="35" cy="6" r="3" fill="#FFFFFF"/>
-                <circle cx="29" cy="32" r="1.9" fill="var(--bear-stroke)"/>
-                <circle cx="39" cy="32" r="1.9" fill="var(--bear-stroke)"/>
-                <ellipse cx="25.5" cy="35.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-                <ellipse cx="42.5" cy="35.5" rx="2.8" ry="1.6" fill="#F9C5D1" opacity="0.85"/>
-            </svg>`
         ];
 
-        // 應用程式狀態
-        let calendarState = {};
-        let notePositionsByMonth = {};
-        let currentEditingDate = null;
-        let currentStatusDate = null;
-        let currentSlotRef = null;
-        let pendingConfirmAction = null;
+        return monthsArt[monthIndex] || monthsArt[0];
+    }
 
-        // 匯出與裁切暫存狀態
-        let exportSourceCanvas = null;
-        let currentPreviewDataUrl = '';
-        let currentExportFilename = '2027年1月預約表.png';
-        let preparedShareFile = null;
-        let cropNorm = { x: 0, y: 0, w: 1, h: 1 };
+    let calendarState = {};
+    let monthNotePositions = {}; // 記錄每月備註位置 ('auto' | 'end' | 'start' | 'bottom' | 'hide')
+    let currentEditingDate = null;
+    let currentEditingSlot = null;
+    let pendingConfirmAction = null;
 
-        // --- 本地資料存取 ---
-        function saveState() {
-            try {
-                localStorage.setItem('booking2027_state', JSON.stringify(calendarState));
-                localStorage.setItem('booking2027_note_pos', JSON.stringify(notePositionsByMonth));
-            } catch (e) {
-                console.warn('無法儲存至 localStorage:', e);
-            }
+    // 匯出與裁切暫存狀態
+    let rawExportCanvas = null;
+    let currentImageDataUrl = "";
+    let preparedShareFile = null;
+    let cropRect = { x: 0, y: 0, w: 0, h: 0 };
+
+    window.onload = function () {
+        loadState();
+
+        const selector = document.getElementById('monthSelector');
+        const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+        months.forEach((m, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.text = `2027年 ${m}`;
+            selector.add(option);
+        });
+
+        // 預設顯示 1 月
+        selector.value = "0";
+        renderCalendar();
+        initSwipeNavigation();
+        initCropInteraction();
+    };
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(calendarState));
+            localStorage.setItem(NOTE_POS_STORAGE_KEY, JSON.stringify(monthNotePositions));
+        } catch (e) {
+            console.warn("Storage unavailable", e);
         }
+    }
 
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('booking2027_state');
-                if (saved) {
-                    calendarState = JSON.parse(saved);
-                }
-                const savedNotes = localStorage.getItem('booking2027_note_pos');
-                if (savedNotes) {
-                    notePositionsByMonth = JSON.parse(savedNotes);
-                }
-            } catch (e) {
-                console.warn('讀取 localStorage 失敗:', e);
-            }
+    function loadState() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) calendarState = JSON.parse(saved) || {};
+            const savedPos = localStorage.getItem(NOTE_POS_STORAGE_KEY);
+            if (savedPos) monthNotePositions = JSON.parse(savedPos) || {};
+        } catch (e) {
+            calendarState = {};
+            monthNotePositions = {};
         }
+    }
 
-        // --- 判斷假日／週末與預設時段 ---
-        function isHolidayDate(monthIndex, day) {
-            const dateObj = new Date(year, monthIndex, day);
-            const dayOfWeek = dateObj.getDay();
-            if (dayOfWeek === 0 || dayOfWeek === 6) return true;
-            return holidays2027.has(`${monthIndex}-${day}`);
-        }
+    // 依月份自動切換季節色彩（1-5草莓粉 / 6-9寶寶藍 / 10-12楓葉色）
+    function applySeasonTheme(monthIndex) {
+        const root = document.documentElement;
+        let theme;
 
-        function getDefaultSlotsForDay(monthIndex, day) {
-            return isHolidayDate(monthIndex, day) ? [...weekendSlots] : [...weekdaySlots];
-        }
-
-        // --- 季節主題切換 ---
-        function getSeasonThemeForMonth(monthIndex) {
-            if (monthIndex <= 4) return SEASON_THEMES.strawberry;
-            if (monthIndex <= 8) return SEASON_THEMES.babyBlue;
-            return SEASON_THEMES.maple;
-        }
-
-        function applySeasonTheme(monthIndex) {
-            const theme = getSeasonThemeForMonth(monthIndex);
-            const root = document.documentElement;
-            Object.entries(theme.vars).forEach(([key, val]) => {
-                root.style.setProperty(key, val);
-            });
-
-            const metaTheme = document.getElementById('themeColorMeta');
-            if (metaTheme) metaTheme.setAttribute('content', theme.vars['--bg-color']);
-
-            const favicon = document.getElementById('dynamicFavicon');
-            if (favicon) {
-                const hex = encodeURIComponent(theme.vars['--accent-color']);
-                favicon.setAttribute('href', `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22${hex}%22/></svg>`);
-            }
-
-            const previewTitle = document.getElementById('previewModalTitle');
-            if (previewTitle) {
-                previewTitle.innerText = `預約表圖片已產生 ${theme.emoji}`;
-            }
-        }
-
-        // --- 備註位置智慧計算 ---
-        function getMonthEmptyStats(monthIndex) {
-            const firstDay = new Date(year, monthIndex, 1);
-            const lastDay = new Date(year, monthIndex + 1, 0);
-            const startEmpty = firstDay.getDay();
-            const daysInMonth = lastDay.getDate();
-            const totalCells = startEmpty + daysInMonth;
-            const endEmpty = (7 - (totalCells % 7)) % 7;
-            return {
-                startEmpty,
-                endEmpty,
-                hasStartSpace: startEmpty >= 2,
-                hasEndSpace: endEmpty >= 2
+        if (monthIndex >= 0 && monthIndex <= 4) {
+            // 1-5月 質感草莓粉
+            theme = {
+                bg: "#FDF4F6",
+                card: "#FFFFFF",
+                banner: "#FCE8ED",
+                border: "#F3D1DA",
+                primary: "#6E4A52",
+                secondary: "#A6868E",
+                accent: "#E396A8",
+                accentHover: "#D67F94",
+                rest: "#D96B86",
+                study: "#8C5261",
+                full: "#C45672",
+                holiday: "#D94E67",
+                deletedBg: "#F3E9EC",
+                deletedText: "#C4B0B5"
+            };
+        } else if (monthIndex >= 5 && monthIndex <= 8) {
+            // 6-9月 質感寶寶藍
+            theme = {
+                bg: "#F2F8FD",
+                card: "#FFFFFF",
+                banner: "#E4F1FB",
+                border: "#C7DFEE",
+                primary: "#435C73",
+                secondary: "#7F97AD",
+                accent: "#7DB4DB",
+                accentHover: "#68A2CC",
+                rest: "#5A9AC7",
+                study: "#4B6D8A",
+                full: "#4582B0",
+                holiday: "#D95B72",
+                deletedBg: "#E9F0F5",
+                deletedText: "#B0C0CC"
+            };
+        } else {
+            // 10-12月 質感楓葉暖橘棕
+            theme = {
+                bg: "#FCF5EE",
+                card: "#FFFFFF",
+                banner: "#F9E9DA",
+                border: "#EED2BA",
+                primary: "#6B4935",
+                secondary: "#A3826D",
+                accent: "#D98A5C",
+                accentHover: "#C77748",
+                rest: "#CC6E3D",
+                study: "#855236",
+                full: "#B85A2E",
+                holiday: "#D14949",
+                deletedBg: "#F2E9E1",
+                deletedText: "#C4B3A5"
             };
         }
 
-        function getEffectiveNotePosition(monthIndex) {
-            const stats = getMonthEmptyStats(monthIndex);
-            const saved = notePositionsByMonth[monthIndex];
+        root.style.setProperty('--bg-color', theme.bg);
+        root.style.setProperty('--card-bg', theme.card);
+        root.style.setProperty('--banner-bg', theme.banner);
+        root.style.setProperty('--border-color', theme.border);
+        root.style.setProperty('--primary-text', theme.primary);
+        root.style.setProperty('--secondary-text', theme.secondary);
+        root.style.setProperty('--accent-color', theme.accent);
+        root.style.setProperty('--accent-hover', theme.accentHover);
+        root.style.setProperty('--rest-color', theme.rest);
+        root.style.setProperty('--study-color', theme.study);
+        root.style.setProperty('--full-color', theme.full);
+        root.style.setProperty('--holiday-color', theme.holiday);
+        root.style.setProperty('--deleted-bg', theme.deletedBg);
+        root.style.setProperty('--deleted-text', theme.deletedText);
 
-            if (saved === 'none' || saved === 'bottom') return saved;
-            if (saved === 'end' && stats.hasEndSpace) return 'end';
-            if (saved === 'start' && stats.hasStartSpace) return 'start';
+        // 更新橫幅純數字標題與韓系軟萌季節插畫（無英文）
+        const mm = String(monthIndex + 1).padStart(2, '0');
+        document.getElementById('bannerTitle').innerText = `2027.${mm} 預約表`;
 
-            // 自動智慧推薦：優先放月底空白，其次月初空白，都沒有則放下方
-            if (stats.hasEndSpace) return 'end';
-            if (stats.hasStartSpace) return 'start';
-            return 'bottom';
-        }
+        const bannerArt = getMonthCuteBanner(monthIndex, theme);
+        document.getElementById('bannerLeftDeco').innerHTML = bannerArt.left;
+        document.getElementById('bannerRightDeco').innerHTML = bannerArt.right;
+        document.getElementById('bannerMascot').innerHTML = bannerArt.mascot;
+    }
 
-        // --- 輕量提示 ---
-        let toastTimer = null;
-        function showToast(msg) {
-            const el = document.getElementById('toastBanner');
-            if (!el) return;
-            el.innerText = msg;
-            el.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.classList.remove('show');
-            }, 2200);
-        }
+    function isHolidayDate(monthIndex, day, dayOfWeek) {
+        if (dayOfWeek === 0 || dayOfWeek === 6) return true;
+        return holidays2027.has(`${monthIndex}-${day}`);
+    }
 
-        // --- 初始化 ---
-        window.onload = function () {
-            loadState();
+    function onMonthSelectChange() {
+        renderCalendar();
+    }
 
-            const selector = document.getElementById('monthSelector');
-            const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
-            months.forEach((m, idx) => {
-                const opt = document.createElement('option');
-                opt.value = idx;
-                opt.text = m;
-                selector.add(opt);
-            });
+    function changeMonth(delta, animDirection) {
+        const selector = document.getElementById('monthSelector');
+        let nextMonth = parseInt(selector.value, 10) + delta;
+        if (nextMonth < 0) nextMonth = 11;
+        if (nextMonth > 11) nextMonth = 0;
+        selector.value = String(nextMonth);
+        renderCalendar(animDirection);
+    }
 
-            // 若目前系統時間為 2027 年，預設跳至當月；否則預設 1 月
-            const now = new Date();
-            if (now.getFullYear() === year) {
-                selector.value = now.getMonth();
-            } else {
-                selector.value = 0;
-            }
+    // 左右滑動切換月份（避開彈窗與裁切操作）
+    function initSwipeNavigation() {
+        const area = document.getElementById('captureArea');
+        let startX = 0;
+        let startY = 0;
 
-            applySeasonTheme(parseInt(selector.value));
-            renderCalendar();
-            initSwipeNavigation();
-            initCropInteractions();
-        };
+        area.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }, { passive: true });
 
-        function onMonthChange(slideDirection) {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value);
-            applySeasonTheme(monthIndex);
-            renderCalendar(slideDirection);
-        }
+        area.addEventListener('touchend', (e) => {
+            if (!startX || e.changedTouches.length !== 1) return;
+            // 若任一彈窗開啟中則不觸發
+            if (document.querySelector('.modal-overlay.active')) return;
 
-        function changeMonthByOffset(offset, slideDirection) {
-            const selector = document.getElementById('monthSelector');
-            let nextIndex = parseInt(selector.value) + offset;
-            if (nextIndex < 0) nextIndex = 11;
-            if (nextIndex > 11) nextIndex = 0;
-            selector.value = nextIndex;
-            onMonthChange(slideDirection);
-        }
+            const diffX = e.changedTouches[0].clientX - startX;
+            const diffY = e.changedTouches[0].clientY - startY;
 
-        // --- 左右滑動與鍵盤方向鍵換月 ---
-        function isAnyModalOpen() {
-            return Array.from(document.querySelectorAll('.modal-overlay')).some(m => m.classList.contains('active'));
-        }
-
-        function initSwipeNavigation() {
-            let touchStartX = 0;
-            let touchStartY = 0;
-            let isSwiping = false;
-
-            document.addEventListener('touchstart', (e) => {
-                if (isAnyModalOpen() || e.touches.length !== 1) {
-                    isSwiping = false;
-                    return;
-                }
-                touchStartX = e.touches[0].clientX;
-                touchStartY = e.touches[0].clientY;
-                isSwiping = true;
-            }, { passive: true });
-
-            document.addEventListener('touchend', (e) => {
-                if (!isSwiping || isAnyModalOpen() || e.changedTouches.length !== 1) return;
-                isSwiping = false;
-
-                const dx = e.changedTouches[0].clientX - touchStartX;
-                const dy = e.changedTouches[0].clientY - touchStartY;
-
-                // 水平滑動距離需大於 55px 且明顯大於垂直滑動
-                if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                    if (dx < 0) {
-                        changeMonthByOffset(1, 'slide-next');
-                    } else {
-                        changeMonthByOffset(-1, 'slide-prev');
-                    }
-                }
-            }, { passive: true });
-
-            document.addEventListener('keydown', (e) => {
-                if (isAnyModalOpen()) return;
-                if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-                if (e.key === 'ArrowRight') {
-                    changeMonthByOffset(1, 'slide-next');
-                } else if (e.key === 'ArrowLeft') {
-                    changeMonthByOffset(-1, 'slide-prev');
-                }
-            });
-        }
-
-        // --- 渲染月曆主畫面 ---
-        function renderCalendar(slideDirection) {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value);
-            const grid = document.getElementById('calendarGrid');
-            const footerNote = document.getElementById('footerNote');
-            const bannerTitle = document.getElementById('bannerTitle');
-            const bannerMascot = document.getElementById('bannerMascot');
-            grid.innerHTML = '';
-
-            // 更新上方可愛標題與每月專屬小插畫
-            if (bannerTitle) {
-                const paddedMonth = String(monthIndex + 1).padStart(2, '0');
-                bannerTitle.innerText = `${year}.${paddedMonth} 預約表`;
-            }
-            if (bannerMascot) {
-                bannerMascot.innerHTML = MONTHLY_MASCOTS[monthIndex] || MONTHLY_MASCOTS[0];
-            }
-
-            grid.classList.remove('slide-next', 'slide-prev');
-            if (slideDirection) {
-                void grid.offsetWidth;
-                grid.classList.add(slideDirection);
-            }
-
-            const firstDay = new Date(year, monthIndex, 1);
-            const lastDay = new Date(year, monthIndex + 1, 0);
-            const daysInMonth = lastDay.getDate();
-            const startDayOfWeek = firstDay.getDay();
-            const totalCells = startDayOfWeek + daysInMonth;
-            const trailingEmpty = (7 - (totalCells % 7)) % 7;
-
-            const notePos = getEffectiveNotePosition(monthIndex);
-
-            // 1. 月初空白格
-            if (startDayOfWeek > 0) {
-                if (notePos === 'start' && startDayOfWeek >= 2) {
-                    const inlineCell = document.createElement('div');
-                    inlineCell.className = 'day-cell inline-note-cell';
-                    inlineCell.style.gridColumn = `span ${startDayOfWeek}`;
-                    inlineCell.innerHTML = `<div class="inline-note-text">${NOTE_HTML}</div>`;
-                    grid.appendChild(inlineCell);
+            if (Math.abs(diffX) > 48 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
+                if (diffX < 0) {
+                    changeMonth(1, 'left');
                 } else {
-                    for (let i = 0; i < startDayOfWeek; i++) {
-                        const emptyCell = document.createElement('div');
-                        emptyCell.className = 'day-cell empty';
-                        grid.appendChild(emptyCell);
-                    }
+                    changeMonth(-1, 'right');
                 }
             }
+            startX = 0;
+            startY = 0;
+        }, { passive: true });
 
-            // 2. 當月每一天
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dateKey = `${monthIndex}-${d}`;
-                const cell = document.createElement('div');
-                cell.className = 'day-cell';
+        // 鍵盤左右鍵支援
+        document.addEventListener('keydown', (e) => {
+            if (document.querySelector('.modal-overlay.active')) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.key === 'ArrowLeft') changeMonth(-1, 'right');
+            if (e.key === 'ArrowRight') changeMonth(1, 'left');
+        });
+    }
 
-                let dayState = calendarState[dateKey];
-                if (!dayState) {
-                    const defaultForDay = getDefaultSlotsForDay(monthIndex, d);
-                    dayState = {
-                        type: 'slots',
-                        data: defaultForDay.map(time => ({ time: time, deleted: false }))
+    // 決定該月份備註最佳顯示位置
+    function resolveNotePlacement(monthIndex, startEmptyCount, endEmptyCount) {
+        const pref = monthNotePositions[monthIndex] || 'auto';
+        if (pref === 'hide') return 'hide';
+        if (pref === 'bottom') return 'bottom';
+        if (pref === 'end') return endEmptyCount >= 2 ? 'end' : 'bottom';
+        if (pref === 'start') return startEmptyCount >= 2 ? 'start' : 'bottom';
+
+        // auto 模式：優先月底 >= 2 格空白，其次月初 >= 2 格空白，否則放下方
+        if (endEmptyCount >= 2) return 'end';
+        if (startEmptyCount >= 2) return 'start';
+        return 'bottom';
+    }
+
+    function renderCalendar(animDirection) {
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        applySeasonTheme(monthIndex);
+
+        const captureArea = document.getElementById('captureArea');
+        if (animDirection) {
+            captureArea.classList.remove('slide-left', 'slide-right');
+            void captureArea.offsetWidth;
+            captureArea.classList.add(animDirection === 'left' ? 'slide-left' : 'slide-right');
+        }
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(YEAR, monthIndex, 1);
+        const lastDay = new Date(YEAR, monthIndex + 1, 0);
+        const daysInMonth = lastDay.getDate();
+        const startDayOfWeek = firstDay.getDay();
+        const totalCellsUsed = startDayOfWeek + daysInMonth;
+        const endEmptyCount = (7 - (totalCellsUsed % 7)) % 7;
+
+        const placement = resolveNotePlacement(monthIndex, startDayOfWeek, endEmptyCount);
+        const bottomNoteEl = document.getElementById('bottomFooterNote');
+        bottomNoteEl.style.display = (placement === 'bottom') ? 'block' : 'none';
+
+        // 1. 月初空白格
+        if (placement === 'start' && startDayOfWeek >= 2) {
+            const spanCell = document.createElement('div');
+            spanCell.className = 'day-cell note-span-cell';
+            spanCell.style.gridColumn = `span ${startDayOfWeek}`;
+            spanCell.innerHTML = `
+                <div class="note-line-main">時間可微調，其他時間請官方LINE詢問</div>
+                <div class="note-line-id">@231nwihu</div>
+            `;
+            grid.appendChild(spanCell);
+        } else {
+            for (let i = 0; i < startDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell empty';
+                grid.appendChild(emptyCell);
+            }
+        }
+
+        // 2. 每一天格子
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateKey = `${monthIndex}-${d}`;
+            const dayOfWeek = new Date(YEAR, monthIndex, d).getDay();
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+
+            let dayState = calendarState[dateKey];
+            if (!dayState) {
+                dayState = {
+                    type: 'slots',
+                    data: defaultSlots.map(t => ({ time: t, deleted: false }))
+                };
+            }
+
+            const dateNum = document.createElement('div');
+            dateNum.className = 'date-number' + (isHolidayDate(monthIndex, d, dayOfWeek) ? ' holiday' : '');
+            dateNum.innerText = d;
+            dateNum.onclick = (e) => {
+                e.stopPropagation();
+                openDayStatusModal(monthIndex, d);
+            };
+            cell.appendChild(dateNum);
+
+            if (dayState.type === 'slots') {
+                const slotsWrap = document.createElement('div');
+                slotsWrap.className = 'slots-container';
+
+                dayState.data.forEach((slot, idx) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'time-slot' + (slot.deleted ? ' deleted' : '');
+                    btn.innerText = slot.time;
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        openSlotActionModal(monthIndex, d, idx);
                     };
-                }
+                    slotsWrap.appendChild(btn);
+                });
 
-                const dateNum = document.createElement('div');
-                dateNum.className = 'date-number' + (isHolidayDate(monthIndex, d) ? ' holiday' : '');
-                dateNum.innerText = d;
-                dateNum.onclick = (e) => {
+                cell.appendChild(slotsWrap);
+            } else {
+                // 特殊狀態：rest(休) / study(進修) / full(滿) / redpacket(紅包) / plane(飛機)
+                const statusWrap = document.createElement('div');
+                statusWrap.className = 'day-status-wrap';
+                statusWrap.onclick = (e) => {
                     e.stopPropagation();
                     openDayStatusModal(monthIndex, d);
                 };
-                cell.appendChild(dateNum);
 
                 if (dayState.type === 'rest') {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'day-status-wrap';
-                    wrap.innerHTML = `<div class="status-badge status-rest"><span class="status-label">休</span></div>`;
-                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
-                    cell.appendChild(wrap);
+                    statusWrap.innerHTML = `<div class="status-badge status-rest"><span class="status-label">休</span></div>`;
                 } else if (dayState.type === 'study') {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'day-status-wrap';
-                    wrap.innerHTML = `<div class="status-badge status-study"><span class="status-label">進修</span></div>`;
-                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
-                    cell.appendChild(wrap);
+                    statusWrap.innerHTML = `<div class="status-badge status-study"><span class="status-label">進修</span></div>`;
                 } else if (dayState.type === 'full') {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'day-status-wrap';
-                    wrap.innerHTML = `<div class="status-badge status-full"><span class="status-label">滿</span></div>`;
-                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
-                    cell.appendChild(wrap);
-                } else if (dayState.type === 'ingot' || dayState.type === 'redpacket') {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'day-status-wrap';
-                    wrap.innerHTML = `<div class="status-ingot">${CUTE_SVGS.ingot}</div>`;
-                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
-                    cell.appendChild(wrap);
+                    statusWrap.innerHTML = `<div class="status-badge status-full"><span class="status-label">滿</span></div>`;
+                } else if (dayState.type === 'redpacket') {
+                    statusWrap.innerHTML = `<div class="status-redpacket">${CUTE_SVGS.redpacket}</div>`;
                 } else if (dayState.type === 'plane') {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'day-status-wrap';
-                    wrap.innerHTML = `<div class="status-plane">${CUTE_SVGS.plane}</div>`;
-                    wrap.onclick = (e) => { e.stopPropagation(); openDayStatusModal(monthIndex, d); };
-                    cell.appendChild(wrap);
-                } else {
-                    // 正常時段列表
-                    (dayState.data || []).forEach((slot, index) => {
-                        const btn = document.createElement('div');
-                        btn.className = 'time-slot ' + (slot.deleted ? 'deleted' : '');
-                        btn.innerText = slot.time;
-                        btn.onclick = (e) => {
-                            e.stopPropagation();
-                            openSlotActionModal(monthIndex, d, index);
-                        };
-                        cell.appendChild(btn);
-                    });
+                    statusWrap.innerHTML = `<div class="status-plane">${CUTE_SVGS.plane}</div>`;
                 }
 
-                grid.appendChild(cell);
+                cell.appendChild(statusWrap);
             }
 
-            // 3. 月底空白格
-            if (trailingEmpty > 0) {
-                if (notePos === 'end' && trailingEmpty >= 2) {
-                    const inlineCell = document.createElement('div');
-                    inlineCell.className = 'day-cell inline-note-cell';
-                    inlineCell.style.gridColumn = `span ${trailingEmpty}`;
-                    inlineCell.innerHTML = `<div class="inline-note-text">${NOTE_HTML}</div>`;
-                    grid.appendChild(inlineCell);
-                } else {
-                    for (let i = 0; i < trailingEmpty; i++) {
-                        const emptyCell = document.createElement('div');
-                        emptyCell.className = 'day-cell empty';
-                        grid.appendChild(emptyCell);
-                    }
-                }
-            }
-
-            // 4. 底部獨立備註列
-            if (footerNote) {
-                if (notePos === 'bottom') {
-                    footerNote.style.display = 'block';
-                    footerNote.innerHTML = NOTE_HTML;
-                } else {
-                    footerNote.style.display = 'none';
-                }
-            }
+            grid.appendChild(cell);
         }
 
-        // --- 1. 通用確認對話框 ---
-        function openConfirmModal(title, message, isDanger, callback) {
-            const modal = document.getElementById('confirmModal');
-            const titleEl = document.getElementById('confirmTitle');
-            const msgEl = document.getElementById('confirmMessage');
-            const okBtn = document.getElementById('confirmOkBtn');
-
-            titleEl.innerText = title;
-            msgEl.innerText = message;
-            okBtn.className = isDanger ? 'btn btn-danger-confirm' : 'btn btn-confirm';
-
-            pendingConfirmAction = callback;
-            modal.classList.add('active');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.remove('active');
-            pendingConfirmAction = null;
-        }
-
-        document.getElementById('confirmOkBtn').onclick = function () {
-            if (pendingConfirmAction) pendingConfirmAction();
-            closeConfirmModal();
-        };
-
-        // --- 2. 單一時段編輯／刪除／復原 ---
-        function normalizeTimeInput(str) {
-            if (!str) return '';
-            const parts = str.split(':');
-            if (parts.length < 2) return '';
-            return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}`;
-        }
-
-        function formatTimeDisplay(val) {
-            if (!val) return '';
-            const [h, m] = val.split(':');
-            return `${parseInt(h, 10)}:${m}`;
-        }
-
-        function sortSlotsForDay(dayState) {
-            if (!dayState || !Array.isArray(dayState.data)) return;
-            dayState.data.sort((a, b) => {
-                const [ha, ma] = a.time.split(':').map(Number);
-                const [hb, mb] = b.time.split(':').map(Number);
-                return (ha * 60 + ma) - (hb * 60 + mb);
-            });
-        }
-
-        function openSlotActionModal(month, day, slotIndex) {
-            const dateKey = `${month}-${day}`;
-            if (!calendarState[dateKey]) {
-                const defaults = getDefaultSlotsForDay(month, day);
-                calendarState[dateKey] = {
-                    type: 'slots',
-                    data: defaults.map(t => ({ time: t, deleted: false }))
-                };
-            }
-
-            const slot = calendarState[dateKey].data[slotIndex];
-            if (!slot) return;
-
-            currentSlotRef = { month, day, slotIndex };
-            document.getElementById('editSlotInput').value = normalizeTimeInput(slot.time);
-
-            const delBtn = document.getElementById('btnActionDelete');
-            if (slot.deleted) {
-                delBtn.innerText = '復原時段';
-                delBtn.className = 'btn btn-confirm';
-            } else {
-                delBtn.innerText = '刪除';
-                delBtn.className = 'btn btn-danger-confirm';
-            }
-
-            document.getElementById('slotActionModal').classList.add('active');
-        }
-
-        function closeSlotActionModal() {
-            document.getElementById('slotActionModal').classList.remove('active');
-            currentSlotRef = null;
-        }
-
-        function actionSaveEdit() {
-            if (!currentSlotRef) return;
-            const { month, day, slotIndex } = currentSlotRef;
-            const rawVal = document.getElementById('editSlotInput').value;
-            if (!rawVal) return;
-
-            const formatted = formatTimeDisplay(rawVal);
-            const dateKey = `${month}-${day}`;
-            const dayState = calendarState[dateKey];
-            if (dayState && dayState.data[slotIndex]) {
-                dayState.data[slotIndex].time = formatted;
-                sortSlotsForDay(dayState);
-                saveState();
-                renderCalendar();
-            }
-            closeSlotActionModal();
-        }
-
-        function actionToggleDelete() {
-            if (!currentSlotRef) return;
-            const { month, day, slotIndex } = currentSlotRef;
-            const dateKey = `${month}-${day}`;
-            const dayState = calendarState[dateKey];
-            if (dayState && dayState.data[slotIndex]) {
-                dayState.data[slotIndex].deleted = !dayState.data[slotIndex].deleted;
-                saveState();
-                renderCalendar();
-            }
-            closeSlotActionModal();
-        }
-
-        // --- 3. 整日狀態設定（休 / 進修 / 滿 / 飛機 / 2月元寶）與新增時段 ---
-        function openDayStatusModal(month, day) {
-            currentStatusDate = { month, day };
-            const dateKey = `${month}-${day}`;
-            const dayState = calendarState[dateKey];
-
-            document.getElementById('dayStatusTitle').innerText = `${month + 1}月${day}日 狀態設定`;
-
-            const grid = document.getElementById('statusPickerGrid');
-            grid.innerHTML = '';
-
-            // 固定選項：休、進修、滿、飛機（字樣僅顯示一次、插畫不顯示名稱）
-            const choices = [
-                { type: 'rest', cls: 'choice-rest', icon: `<span class="choice-text-preview preview-rest">休</span>` },
-                { type: 'study', cls: 'choice-study', icon: `<span class="choice-text-preview preview-study">進修</span>` },
-                { type: 'full', cls: 'choice-full', icon: `<span class="choice-text-preview preview-full">滿</span>` },
-                { type: 'plane', cls: 'choice-plane', icon: `<div style="width:30px;height:27px;display:flex;align-items:center;justify-content:center;">${CUTE_SVGS.plane}</div>` }
-            ];
-
-            // 2月過年期間新增元寶選項
-            if (month === 1) {
-                choices.push({
-                    type: 'ingot',
-                    cls: 'choice-ingot',
-                    icon: `<div style="width:30px;height:25px;display:flex;align-items:center;justify-content:center;">${CUTE_SVGS.ingot}</div>`
-                });
-            }
-
-            // 4 個選項時使用 2x2 對稱排版，5 個選項（2月含元寶）使用 3 欄排版
-            grid.classList.toggle('three-cols', choices.length > 4);
-
-            choices.forEach(c => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `status-choice-btn ${c.cls}`;
-                if (dayState && (dayState.type === c.type || (c.type === 'ingot' && dayState.type === 'redpacket'))) {
-                    btn.style.boxShadow = 'inset 0 0 0 2px var(--accent-color)';
-                }
-                btn.innerHTML = `<div class="status-choice-icon">${c.icon}</div>`;
-                btn.onclick = () => applyDayStatus(c.type);
-                grid.appendChild(btn);
-            });
-
-            document.getElementById('dayStatusModal').classList.add('active');
-        }
-
-        function closeDayStatusModal() {
-            document.getElementById('dayStatusModal').classList.remove('active');
-        }
-
-        function applyDayStatus(statusType) {
-            if (!currentStatusDate) return;
-            const { month, day } = currentStatusDate;
-            const dateKey = `${month}-${day}`;
-            calendarState[dateKey] = { type: statusType };
-            saveState();
-            closeDayStatusModal();
-            renderCalendar();
-        }
-
-        function switchToRestoreFromStatus() {
-            if (!currentStatusDate) return;
-            const { month, day } = currentStatusDate;
-            closeDayStatusModal();
-            openRestoreModal(month, day);
-        }
-
-        // --- 4. 整日新增／復原時段視窗 ---
-        function openRestoreModal(month, day) {
-            currentEditingDate = { month, day };
-            const dateKey = `${month}-${day}`;
-            const dayState = calendarState[dateKey];
-
-            const defaultPresets = getDefaultSlotsForDay(month, day);
-            const existingTimes = (dayState && dayState.type === 'slots' && Array.isArray(dayState.data))
-                ? dayState.data.filter(s => !s.deleted).map(s => s.time)
-                : defaultPresets;
-
-            const allTimesSet = new Set([...defaultPresets, ...existingTimes]);
-            const sortedTimes = Array.from(allTimesSet).sort((a, b) => {
-                const [ha, ma] = a.split(':').map(Number);
-                const [hb, mb] = b.split(':').map(Number);
-                return (ha * 60 + ma) - (hb * 60 + mb);
-            });
-
-            const container = document.querySelector('#restoreModal .modal-options');
-            container.innerHTML = '';
-
-            sortedTimes.forEach(t => {
-                const label = document.createElement('label');
-                const checked = existingTimes.includes(t) ? 'checked' : '';
-                label.innerHTML = `<input type="checkbox" value="${t}" ${checked}> ${t}`;
-                container.appendChild(label);
-            });
-
-            const customRow = document.createElement('div');
-            customRow.className = 'custom-time-row';
-            customRow.innerHTML = `
-                <input type="time" id="customNewSlotInput" value="15:00">
-                <button type="button" class="btn-add-custom" onclick="addCustomCheckboxSlot()">+ 加入</button>
+        // 3. 月底空白格
+        if (placement === 'end' && endEmptyCount >= 2) {
+            const spanCell = document.createElement('div');
+            spanCell.className = 'day-cell note-span-cell';
+            spanCell.style.gridColumn = `span ${endEmptyCount}`;
+            spanCell.innerHTML = `
+                <div class="note-line-main">時間可微調，其他時間請官方LINE詢問</div>
+                <div class="note-line-id">@231nwihu</div>
             `;
-            container.appendChild(customRow);
-
-            document.getElementById('restoreModal').classList.add('active');
-        }
-
-        function addCustomCheckboxSlot() {
-            const input = document.getElementById('customNewSlotInput');
-            if (!input || !input.value) return;
-            const formatted = formatTimeDisplay(input.value);
-
-            const container = document.querySelector('#restoreModal .modal-options');
-            const existingInputs = Array.from(container.querySelectorAll('input[type="checkbox"]'));
-            const duplicate = existingInputs.find(cb => cb.value === formatted);
-            if (duplicate) {
-                duplicate.checked = true;
-                showToast(`已勾選 ${formatted}`);
-                return;
+            grid.appendChild(spanCell);
+        } else {
+            for (let i = 0; i < endEmptyCount; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell empty';
+                grid.appendChild(emptyCell);
             }
+        }
+    }
 
-            const label = document.createElement('label');
-            label.innerHTML = `<input type="checkbox" value="${formatted}" checked> ${formatted}`;
-            const customRow = container.querySelector('.custom-time-row');
-            container.insertBefore(label, customRow);
+    // ================= 1. 日期狀態設定彈窗（休 / 進修 / 滿 / 飛機 / 2月紅包） =================
+    function openDayStatusModal(month, day) {
+        currentEditingDate = { month, day };
+        document.getElementById('dayModalTitle').innerText = `${month + 1}月${day}日 設定`;
+
+        const choicesGrid = document.getElementById('statusChoicesGrid');
+        choicesGrid.innerHTML = '';
+
+        // 2月多一個「紅包袋」選項（不顯示重複文字與圖示名稱）
+        const isFeb = (month === 1);
+        choicesGrid.className = isFeb ? 'status-choices-grid' : 'status-choices-grid three-cols';
+
+        const options = [
+            { type: 'rest', cls: 'choice-rest', html: '<span class="choice-text-rest">休</span>' },
+            { type: 'study', cls: 'choice-study', html: '<span class="choice-text-study">進修</span>' },
+            { type: 'full', cls: 'choice-full', html: '<span class="choice-text-full">滿</span>' },
+            { type: 'plane', cls: 'choice-plane', html: CUTE_SVGS.plane }
+        ];
+
+        if (isFeb) {
+            options.push({ type: 'redpacket', cls: 'choice-redpacket', html: CUTE_SVGS.redpacket });
         }
 
-        function closeRestoreModal() {
-            document.getElementById('restoreModal').classList.remove('active');
-            currentEditingDate = null;
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `status-choice-btn ${opt.cls}`;
+            btn.innerHTML = opt.html;
+            btn.onclick = () => setDaySpecialStatus(opt.type);
+            choicesGrid.appendChild(btn);
+        });
+
+        // 同步勾選目前該日既有的時段
+        const dateKey = `${month}-${day}`;
+        const state = calendarState[dateKey];
+        const existingTimes = (state && state.type === 'slots')
+            ? state.data.map(s => s.time)
+            : defaultSlots;
+
+        const container = document.getElementById('defaultSlotCheckboxes');
+        container.innerHTML = '';
+        const allTimes = Array.from(new Set([...defaultSlots, ...existingTimes]));
+        allTimes.sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
+
+        allTimes.forEach(t => {
+            const lbl = document.createElement('label');
+            lbl.className = 'slot-check-pill';
+            const checked = existingTimes.includes(t) ? 'checked' : '';
+            lbl.innerHTML = `<input type="checkbox" value="${t}" ${checked}> ${t}`;
+            container.appendChild(lbl);
+        });
+
+        document.getElementById('customSlotInput').value = '';
+        document.getElementById('dayStatusModal').classList.add('active');
+    }
+
+    function closeDayStatusModal() {
+        document.getElementById('dayStatusModal').classList.remove('active');
+    }
+
+    function setDaySpecialStatus(statusType) {
+        if (!currentEditingDate) return;
+        const dateKey = `${currentEditingDate.month}-${currentEditingDate.day}`;
+        calendarState[dateKey] = { type: statusType };
+        saveState();
+        closeDayStatusModal();
+        renderCalendar();
+    }
+
+    function addCustomCheckboxSlot() {
+        const input = document.getElementById('customSlotInput');
+        const val = input.value.trim();
+        if (!val) return;
+
+        const container = document.getElementById('defaultSlotCheckboxes');
+        const existing = Array.from(container.querySelectorAll('input')).find(i => i.value === val);
+        if (existing) {
+            existing.checked = true;
+        } else {
+            const lbl = document.createElement('label');
+            lbl.className = 'slot-check-pill';
+            lbl.innerHTML = `<input type="checkbox" value="${val}" checked> ${val}`;
+            container.appendChild(lbl);
+        }
+        input.value = '';
+    }
+
+    function applyDaySlots() {
+        if (!currentEditingDate) return;
+        const { month, day } = currentEditingDate;
+        const dateKey = `${month}-${day}`;
+
+        // 若有未按「加入」的自訂輸入框文字也一併納入
+        const pendingCustom = document.getElementById('customSlotInput').value.trim();
+        if (pendingCustom) addCustomCheckboxSlot();
+
+        const checkedInputs = document.querySelectorAll('#defaultSlotCheckboxes input:checked');
+        const oldState = calendarState[dateKey];
+        const deletedMap = {};
+        if (oldState && oldState.type === 'slots') {
+            oldState.data.forEach(s => { deletedMap[s.time] = s.deleted; });
         }
 
-        function confirmRestore() {
-            if (!currentEditingDate) return;
-            const checkboxes = document.querySelectorAll('#restoreModal .modal-options input[type="checkbox"]');
-            const newSlots = [];
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
-                    newSlots.push({ time: cb.value, deleted: false });
-                }
-            });
-
-            if (newSlots.length === 0) {
-                showToast('請至少勾選一個時段');
-                return;
-            }
-
-            const dateKey = `${currentEditingDate.month}-${currentEditingDate.day}`;
-            const nextState = { type: 'slots', data: newSlots };
-            sortSlotsForDay(nextState);
-            calendarState[dateKey] = nextState;
-
-            saveState();
-            closeRestoreModal();
-            renderCalendar();
-        }
-
-        // 點擊背景關閉彈窗
-        document.querySelectorAll('.modal-overlay').forEach(overlay => {
-            overlay.addEventListener('click', function (e) {
-                if (e.target === this) {
-                    closeConfirmModal();
-                    closeSlotActionModal();
-                    closeRestoreModal();
-                    closeDayStatusModal();
-                    closeImagePreviewModal();
-                }
+        const newSlots = [];
+        checkedInputs.forEach(cb => {
+            newSlots.push({
+                time: cb.value,
+                deleted: Boolean(deletedMap[cb.value])
             });
         });
 
-        // --- 5. 匯出預約表圖片、備註位置切換、拖曳裁切與存入相簿 ---
-        async function downloadCalendarImage() {
-            const btn = document.getElementById('btnDownloadImg');
-            const originalText = btn ? btn.innerText : '下載圖片';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = '產生中...';
-            }
+        newSlots.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+        calendarState[dateKey] = {
+            type: 'slots',
+            data: newSlots
+        };
 
-            try {
-                await renderExportCanvas();
-                renderNotePositionButtons();
-                document.getElementById('imagePreviewModal').classList.add('active');
-                requestAnimationFrame(() => updateCropBoxUI());
-            } catch (err) {
-                console.error('產生圖片失敗:', err);
-                showToast('圖片產生失敗，請再試一次');
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = originalText;
-                }
-            }
+        saveState();
+        closeDayStatusModal();
+        renderCalendar();
+    }
+
+    function timeToMinutes(t) {
+        const parts = String(t).split(':');
+        if (parts.length !== 2) return 9999;
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        return (isNaN(h) ? 99 : h) * 60 + (isNaN(m) ? 0 : m);
+    }
+
+    // ================= 2. 單一時段修改 / 劃掉 / 刪除彈窗 =================
+    function openSlotActionModal(month, day, slotIndex) {
+        const dateKey = `${month}-${day}`;
+        if (!calendarState[dateKey]) {
+            calendarState[dateKey] = {
+                type: 'slots',
+                data: defaultSlots.map(t => ({ time: t, deleted: false }))
+            };
         }
 
-        async function renderExportCanvas() {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value);
-            const paddedMonth = String(monthIndex + 1).padStart(2, '0');
-            currentExportFilename = `${year}.${paddedMonth}預約表.png`;
+        const slot = calendarState[dateKey].data[slotIndex];
+        if (!slot) return;
 
-            const captureArea = document.getElementById('captureArea');
-            const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim() || '#FDF6F7';
+        currentEditingSlot = { month, day, slotIndex };
+        document.getElementById('slotModalTitle').innerText = `${month + 1}月${day}日 ${slot.time}`;
+        document.getElementById('editSlotInput').value = slot.time;
+        document.getElementById('toggleStrikeBtn').innerText = slot.deleted ? '恢復可預約' : '劃掉 (已約滿)';
 
-            const canvas = await html2canvas(captureArea, {
+        document.getElementById('slotActionModal').classList.add('active');
+    }
+
+    function closeSlotActionModal() {
+        document.getElementById('slotActionModal').classList.remove('active');
+        currentEditingSlot = null;
+    }
+
+    function actionSaveEdit() {
+        if (!currentEditingSlot) return;
+        const newTime = document.getElementById('editSlotInput').value.trim();
+        if (!newTime) return;
+
+        const { month, day, slotIndex } = currentEditingSlot;
+        const dateKey = `${month}-${day}`;
+        const list = calendarState[dateKey].data;
+        list[slotIndex].time = newTime;
+        list.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+
+        saveState();
+        closeSlotActionModal();
+        renderCalendar();
+    }
+
+    function actionToggleDelete() {
+        if (!currentEditingSlot) return;
+        const { month, day, slotIndex } = currentEditingSlot;
+        const dateKey = `${month}-${day}`;
+        const slot = calendarState[dateKey].data[slotIndex];
+        slot.deleted = !slot.deleted;
+
+        saveState();
+        closeSlotActionModal();
+        renderCalendar();
+    }
+
+    function actionRemoveSlot() {
+        if (!currentEditingSlot) return;
+        const { month, day, slotIndex } = currentEditingSlot;
+        const dateKey = `${month}-${day}`;
+        calendarState[dateKey].data.splice(slotIndex, 1);
+
+        saveState();
+        closeSlotActionModal();
+        renderCalendar();
+    }
+
+    // ================= 3. 匯出圖片、拖曳裁切與存入相簿 =================
+    function openExportPreview() {
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        const currentPref = monthNotePositions[monthIndex] || 'auto';
+        document.querySelectorAll('#notePosBtns .pos-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.pos === currentPref);
+        });
+
+        document.getElementById('exportPreviewModal').classList.add('active');
+        captureCalendarCanvas();
+    }
+
+    function closeExportPreview() {
+        document.getElementById('exportPreviewModal').classList.remove('active');
+    }
+
+    function setMonthNotePos(pos) {
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        monthNotePositions[monthIndex] = pos;
+        saveState();
+
+        document.querySelectorAll('#notePosBtns .pos-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.pos === pos);
+        });
+
+        renderCalendar();
+        captureCalendarCanvas();
+    }
+
+    async function captureCalendarCanvas() {
+        const captureEl = document.getElementById('captureArea');
+        const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim() || '#FDF4F6';
+
+        try {
+            const canvas = await html2canvas(captureEl, {
                 scale: 3,
                 backgroundColor: bgColor,
                 useCORS: true,
-                logging: false,
-                onclone: (clonedDoc) => {
-                    const clonedArea = clonedDoc.getElementById('captureArea');
-                    if (clonedArea) {
-                        const clonedBannerTitle = clonedDoc.getElementById('bannerTitle');
-                        const clonedBannerMascot = clonedDoc.getElementById('bannerMascot');
-                        if (clonedBannerTitle) {
-                            clonedBannerTitle.innerText = `${year}.${paddedMonth} 預約表`;
-                        }
-                        if (clonedBannerMascot) {
-                            clonedBannerMascot.innerHTML = MONTHLY_MASCOTS[monthIndex] || MONTHLY_MASCOTS[0];
-                        }
-                        clonedArea.classList.add('export-tight-mode');
-                    }
-                }
+                logging: false
             });
 
-            exportSourceCanvas = canvas;
-            cropNorm = { x: 0, y: 0, w: 1, h: 1 };
-            currentPreviewDataUrl = canvas.toDataURL('image/png');
-
-            const previewImg = document.getElementById('generatedPreviewImg');
-            previewImg.src = currentPreviewDataUrl;
-
-            await new Promise((resolve) => {
-                if (previewImg.complete) resolve();
-                else previewImg.onload = resolve;
-            });
-
-            updateCropBoxUI();
-            await prepareCroppedFile();
-        }
-
-        function renderNotePositionButtons() {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value);
-            const stats = getMonthEmptyStats(monthIndex);
-            const activePos = getEffectiveNotePosition(monthIndex);
-            const group = document.getElementById('notePosBtnGroup');
-            group.innerHTML = '';
-
-            const options = [];
-            if (stats.hasEndSpace) options.push({ key: 'end', label: '月底空白' });
-            if (stats.hasStartSpace) options.push({ key: 'start', label: '月初空白' });
-            options.push({ key: 'bottom', label: '放下方' });
-            options.push({ key: 'none', label: '不顯示' });
-
-            options.forEach(opt => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'chip-btn' + (activePos === opt.key ? ' active' : '');
-                b.innerText = opt.label;
-                b.onclick = async () => {
-                    notePositionsByMonth[monthIndex] = opt.key;
-                    saveState();
-                    renderCalendar();
-                    renderNotePositionButtons();
-                    await renderExportCanvas();
-                };
-                group.appendChild(b);
-            });
-        }
-
-        // --- 拖曳裁切框互動邏輯 ---
-        function updateCropBoxUI() {
-            const img = document.getElementById('generatedPreviewImg');
-            const box = document.getElementById('cropBox');
-            if (!img || !box) return;
-
-            const w = img.clientWidth;
-            const h = img.clientHeight;
-            if (!w || !h) return;
-
-            box.style.left = `${cropNorm.x * w}px`;
-            box.style.top = `${cropNorm.y * h}px`;
-            box.style.width = `${cropNorm.w * w}px`;
-            box.style.height = `${cropNorm.h * h}px`;
-        }
-
-        function resetCropBox() {
-            cropNorm = { x: 0, y: 0, w: 1, h: 1 };
-            updateCropBoxUI();
-            prepareCroppedFile();
-        }
-
-        function getCroppedCanvas() {
-            if (!exportSourceCanvas) return null;
-            const sw = exportSourceCanvas.width;
-            const sh = exportSourceCanvas.height;
-
-            const sx = Math.max(0, Math.round(cropNorm.x * sw));
-            const sy = Math.max(0, Math.round(cropNorm.y * sh));
-            const cw = Math.max(10, Math.round(cropNorm.w * sw));
-            const ch = Math.max(10, Math.round(cropNorm.h * sh));
-
-            const out = document.createElement('canvas');
-            out.width = cw;
-            out.height = ch;
-            const ctx = out.getContext('2d');
-            ctx.drawImage(exportSourceCanvas, sx, sy, cw, ch, 0, 0, cw, ch);
-            return out;
-        }
-
-        async function applyCropToPreview() {
-            const cropped = getCroppedCanvas();
-            if (!cropped) return;
-
-            exportSourceCanvas = cropped;
-            cropNorm = { x: 0, y: 0, w: 1, h: 1 };
-            currentPreviewDataUrl = cropped.toDataURL('image/png');
-
-            const previewImg = document.getElementById('generatedPreviewImg');
-            previewImg.src = currentPreviewDataUrl;
-
-            await new Promise((resolve) => {
-                if (previewImg.complete) resolve();
-                else previewImg.onload = resolve;
-            });
-
-            updateCropBoxUI();
-            await prepareCroppedFile();
-            showToast('已套用裁切！可存入相簿或長按儲存');
-        }
-
-        function prepareCroppedFile() {
-            return new Promise((resolve) => {
-                const cropped = getCroppedCanvas();
-                if (!cropped) {
-                    preparedShareFile = null;
-                    resolve(null);
-                    return;
-                }
-                cropped.toBlob((blob) => {
-                    if (blob) {
-                        preparedShareFile = new File([blob], currentExportFilename, { type: 'image/png' });
-                    } else {
-                        preparedShareFile = null;
-                    }
-                    resolve(preparedShareFile);
-                }, 'image/png');
-            });
-        }
-
-        function initCropInteractions() {
-            const stage = document.getElementById('cropStage');
-            const box = document.getElementById('cropBox');
-            if (!stage || !box) return;
-
-            let dragMode = null; // 'move' or handle dir ('nw','ne','sw','se','n','s','w','e')
-            let startClientX = 0;
-            let startClientY = 0;
-            let startNorm = null;
-
-            const getClientXY = (e) => {
-                if (e.touches && e.touches.length > 0) {
-                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                }
-                return { x: e.clientX, y: e.clientY };
+            rawExportCanvas = canvas;
+            currentImageDataUrl = canvas.toDataURL('image/png');
+            const imgEl = document.getElementById('exportPreviewImg');
+            imgEl.onload = () => {
+                resetCropBox();
+                prepareShareImageFile();
             };
-
-            const onPointerDown = (e) => {
-                const handle = e.target.closest('.crop-handle');
-                if (handle) {
-                    dragMode = handle.dataset.dir;
-                } else if (e.target.closest('#cropBox')) {
-                    dragMode = 'move';
-                } else {
-                    return;
-                }
-                e.preventDefault();
-                e.stopPropagation();
-
-                const pt = getClientXY(e);
-                startClientX = pt.x;
-                startClientY = pt.y;
-                startNorm = { ...cropNorm };
-            };
-
-            const onPointerMove = (e) => {
-                if (!dragMode || !startNorm) return;
-                const img = document.getElementById('generatedPreviewImg');
-                const imgW = img.clientWidth;
-                const imgH = img.clientHeight;
-                if (!imgW || !imgH) return;
-
-                e.preventDefault();
-                const pt = getClientXY(e);
-                const dx = (pt.x - startClientX) / imgW;
-                const dy = (pt.y - startClientY) / imgH;
-                const minSize = 0.14;
-
-                let { x, y, w, h } = startNorm;
-
-                if (dragMode === 'move') {
-                    x = Math.min(Math.max(0, x + dx), 1 - w);
-                    y = Math.min(Math.max(0, y + dy), 1 - h);
-                } else {
-                    if (dragMode.includes('w')) {
-                        const newX = Math.min(Math.max(0, x + dx), x + w - minSize);
-                        w = w + (x - newX);
-                        x = newX;
-                    }
-                    if (dragMode.includes('e')) {
-                        w = Math.min(Math.max(minSize, w + dx), 1 - x);
-                    }
-                    if (dragMode.includes('n')) {
-                        const newY = Math.min(Math.max(0, y + dy), y + h - minSize);
-                        h = h + (y - newY);
-                        y = newY;
-                    }
-                    if (dragMode.includes('s')) {
-                        h = Math.min(Math.max(minSize, h + dy), 1 - y);
-                    }
-                }
-
-                cropNorm = { x, y, w, h };
-                updateCropBoxUI();
-            };
-
-            const onPointerUp = () => {
-                if (!dragMode) return;
-                dragMode = null;
-                startNorm = null;
-                prepareCroppedFile();
-            };
-
-            stage.addEventListener('mousedown', onPointerDown);
-            window.addEventListener('mousemove', onPointerMove);
-            window.addEventListener('mouseup', onPointerUp);
-
-            stage.addEventListener('touchstart', onPointerDown, { passive: false });
-            window.addEventListener('touchmove', onPointerMove, { passive: false });
-            window.addEventListener('touchend', onPointerUp);
+            imgEl.src = currentImageDataUrl;
+        } catch (err) {
+            console.error("產生圖片失敗:", err);
         }
+    }
 
-        function closeImagePreviewModal() {
-            document.getElementById('imagePreviewModal').classList.remove('active');
-        }
+    function resetCropBox() {
+        const imgEl = document.getElementById('exportPreviewImg');
+        const w = imgEl.clientWidth;
+        const h = imgEl.clientHeight;
+        cropRect = { x: 0, y: 0, w, h };
+        updateCropBoxUI();
+    }
 
-        // --- 存入相簿（呼叫系統分享選單並自動關閉視窗） ---
-        async function shareGeneratedImage() {
-            let fileToShare = preparedShareFile;
-            if (!fileToShare) {
-                fileToShare = await prepareCroppedFile();
-            }
+    function updateCropBoxUI() {
+        const box = document.getElementById('cropBox');
+        box.style.left = `${cropRect.x}px`;
+        box.style.top = `${cropRect.y}px`;
+        box.style.width = `${cropRect.w}px`;
+        box.style.height = `${cropRect.h}px`;
+    }
 
-            if (fileToShare && navigator.canShare && navigator.canShare({ files: [fileToShare] })) {
-                try {
-                    await navigator.share({
-                        files: [fileToShare],
-                        title: currentExportFilename.replace('.png', '')
-                    });
-                    closeImagePreviewModal();
-                    showToast('已開啟相簿／分享選單 ✨');
-                } catch (err) {
-                    // 使用者主動取消分享時不報錯，保留視窗方便重新調整
-                    if (err && err.name !== 'AbortError') {
-                        await applyCropToPreview();
-                        showToast('請長按上方圖片「儲存影像」');
-                    }
-                }
+    function initCropInteraction() {
+        const cropBox = document.getElementById('cropBox');
+        const imgEl = document.getElementById('exportPreviewImg');
+        let mode = null; // 'move' or handle dir
+        let startX = 0, startY = 0;
+        let startRect = null;
+
+        function onPointerDown(e) {
+            const touch = e.touches ? e.touches[0] : e;
+            const handle = e.target.closest('.crop-handle');
+            if (handle) {
+                mode = handle.dataset.dir;
+            } else if (e.target === cropBox) {
+                mode = 'move';
             } else {
-                // 不支援原生檔案分享的桌面瀏覽器，直接套用裁切讓使用者長按／右鍵另存
-                await applyCropToPreview();
-                const tip = document.getElementById('previewTipText');
-                if (tip) {
-                    tip.innerHTML = '💡 此瀏覽器請直接<strong>長按（或右鍵）上方圖片</strong>選擇「儲存影像」即可存入相簿';
+                return;
+            }
+
+            e.preventDefault();
+            startX = touch.clientX;
+            startY = touch.clientY;
+            startRect = { ...cropRect };
+        }
+
+        function onPointerMove(e) {
+            if (!mode || !startRect) return;
+            const touch = e.touches ? e.touches[0] : e;
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+            const maxW = imgEl.clientWidth;
+            const maxH = imgEl.clientHeight;
+            const minSize = 48;
+
+            let { x, y, w, h } = startRect;
+
+            if (mode === 'move') {
+                x = Math.max(0, Math.min(maxW - w, x + dx));
+                y = Math.max(0, Math.min(maxH - h, y + dy));
+            } else {
+                if (mode.includes('e')) {
+                    w = Math.max(minSize, Math.min(maxW - x, startRect.w + dx));
+                }
+                if (mode.includes('s')) {
+                    h = Math.max(minSize, Math.min(maxH - y, startRect.h + dy));
+                }
+                if (mode.includes('w')) {
+                    const newX = Math.max(0, Math.min(startRect.x + startRect.w - minSize, startRect.x + dx));
+                    w = startRect.w + (startRect.x - newX);
+                    x = newX;
+                }
+                if (mode.includes('n')) {
+                    const newY = Math.max(0, Math.min(startRect.y + startRect.h - minSize, startRect.y + dy));
+                    h = startRect.h + (startRect.y - newY);
+                    y = newY;
                 }
             }
+
+            cropRect = { x, y, w, h };
+            updateCropBoxUI();
         }
-    </script>
+
+        function onPointerUp() {
+            if (mode) {
+                mode = null;
+                startRect = null;
+                prepareShareImageFile();
+            }
+        }
+
+        cropBox.addEventListener('mousedown', onPointerDown);
+        cropBox.addEventListener('touchstart', onPointerDown, { passive: false });
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('mouseup', onPointerUp);
+        window.addEventListener('touchend', onPointerUp);
+    }
+
+    function getCroppedDataUrl() {
+        if (!rawExportCanvas) return currentImageDataUrl;
+        const imgEl = document.getElementById('exportPreviewImg');
+        const dispW = imgEl.clientWidth || 1;
+        const dispH = imgEl.clientHeight || 1;
+
+        const scaleX = rawExportCanvas.width / dispW;
+        const scaleY = rawExportCanvas.height / dispH;
+
+        const sx = Math.round(cropRect.x * scaleX);
+        const sy = Math.round(cropRect.y * scaleY);
+        const sw = Math.max(10, Math.round(cropRect.w * scaleX));
+        const sh = Math.max(10, Math.round(cropRect.h * scaleY));
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = sw;
+        outCanvas.height = sh;
+        const ctx = outCanvas.getContext('2d');
+        ctx.drawImage(rawExportCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        return outCanvas.toDataURL('image/png');
+    }
+
+    function applyCropSelection() {
+        const croppedUrl = getCroppedDataUrl();
+        const tempImg = new Image();
+        tempImg.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = tempImg.width;
+            c.height = tempImg.height;
+            c.getContext('2d').drawImage(tempImg, 0, 0);
+            rawExportCanvas = c;
+            currentImageDataUrl = croppedUrl;
+
+            const imgEl = document.getElementById('exportPreviewImg');
+            imgEl.onload = () => {
+                resetCropBox();
+                prepareShareImageFile();
+            };
+            imgEl.src = croppedUrl;
+        };
+        tempImg.src = croppedUrl;
+    }
+
+    function prepareShareImageFile() {
+        try {
+            const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+            const mm = String(monthIndex + 1).padStart(2, '0');
+            const dataUrl = getCroppedDataUrl();
+            const arr = dataUrl.split(',');
+            const mime = arr[0].match(/:(.*?);/)[1];
+            const bstr = atob(arr[1]);
+            let n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            while (n--) {
+                u8arr[n] = bstr.charCodeAt(n);
+            }
+            const blob = new Blob([u8arr], { type: mime });
+            preparedShareFile = new File([blob], `2027_${mm}_預約表.png`, { type: 'image/png' });
+        } catch (e) {
+            preparedShareFile = null;
+        }
+    }
+
+    // 存入相簿（呼叫系統原生分享選單以儲存影像，完成後自動關閉視窗）
+    async function saveImageToAlbum() {
+        const dataUrl = getCroppedDataUrl();
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        const mm = String(monthIndex + 1).padStart(2, '0');
+
+        if (!preparedShareFile) {
+            prepareShareImageFile();
+        }
+
+        if (preparedShareFile && navigator.canShare && navigator.canShare({ files: [preparedShareFile] })) {
+            try {
+                await navigator.share({
+                    files: [preparedShareFile],
+                    title: `2027.${mm} 預約表`
+                });
+                closeExportPreview();
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+        }
+
+        // 桌面版或不支援原生檔案分享的瀏覽器：開啟純圖片頁方便右鍵／長按存入相簿，並自動關閉視窗
+        const win = window.open();
+        if (win) {
+            win.document.write(`<title>2027.${mm} 預約表</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:100%;height:auto;"/></body>`);
+        }
+        closeExportPreview();
+    }
+
+    // 點擊遮罩空白處關閉彈窗
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function (e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    });
+</script>
 </body>
 </html>
