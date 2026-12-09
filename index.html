@@ -269,6 +269,89 @@
             display: none !important;
         }
 
+        /* 無留白緊湊匯出模式：上下僅保留極小呼吸邊距 */
+        #captureArea.ig-story-mode.tight-export-mode {
+            padding: 12px 12px 12px 12px !important;
+        }
+
+        /* 放入月曆空格中的備註文字區塊 */
+        .grid-note-cell {
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 8px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--secondary-text);
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.5;
+            user-select: none;
+        }
+
+        #captureArea.ig-story-mode .grid-note-cell {
+            font-size: 13px !important;
+            padding: 10px 8px !important;
+        }
+
+        /* 匯出設定切換群組（尺寸與備註位置） */
+        .export-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .export-option-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .export-option-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            min-width: 34px;
+        }
+
+        .export-option-group {
+            display: flex;
+            flex: 1;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .export-option-btn {
+            flex: 1;
+            min-width: 62px;
+            padding: 6px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .export-option-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #FFFFFF;
+        }
+
+        .export-option-btn:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
         /* 星期標題 */
         #weekdayRow {
             display: grid;
@@ -388,6 +471,10 @@
             color: var(--secondary-text);
             font-size: 14px;
             font-weight: 500;
+        }
+
+        .footer-note.hidden {
+            display: none;
         }
 
         /* --- 針對更小螢幕的微調 --- */
@@ -618,8 +705,8 @@
             <!-- JS Generated -->
         </div>
 
-        <!-- 底部提示文字 -->
-        <div class="footer-note">
+        /* 底部提示文字 */
+        <div class="footer-note" id="footerNote">
             時間可微調，其他時間請官方LINE詢問
         </div>
     </div>
@@ -676,8 +763,23 @@
     <!-- 4. 圖片預覽與儲存視窗 (直接存入相簿) -->
     <div class="modal-overlay" id="imagePreviewModal">
         <div class="modal-box">
-            <h3 id="previewModalTitle">IG 限動圖片已產生 🍓</h3>
-            <p class="preview-tip" id="previewTipText">📱 已調整為 <strong>9:16 限動尺寸</strong>！請點「<strong>存入相簿</strong>」（選儲存影像），或直接<strong>長按圖片</strong>存到照片</p>
+            <h3 id="previewModalTitle">預約表圖片已產生 🍓</h3>
+            <div class="export-controls">
+                <div class="export-option-row">
+                    <span class="export-option-label">尺寸</span>
+                    <div class="export-option-group">
+                        <button class="export-option-btn active" id="sizeBtnTight" onclick="setExportSize('tight')">無留白</button>
+                        <button class="export-option-btn" id="sizeBtnStory" onclick="setExportSize('story')">IG 限動 9:16</button>
+                    </div>
+                </div>
+                <div class="export-option-row">
+                    <span class="export-option-label">備註</span>
+                    <div class="export-option-group" id="notePosBtnGroup">
+                        <!-- 由 JS 依當月空白格動態產生位置選項 -->
+                    </div>
+                </div>
+            </div>
+            <p class="preview-tip" id="previewTipText">📱 請點「<strong>存入相簿</strong>」（選儲存影像），或直接<strong>長按圖片</strong>存到照片</p>
             <div class="preview-img-wrap">
                 <img id="generatedPreviewImg" src="" alt="2027預約表預覽">
             </div>
@@ -747,11 +849,13 @@
 
             const previewTitle = document.getElementById('previewModalTitle');
             if (previewTitle) {
-                previewTitle.innerText = `IG 限動圖片已產生 ${themeConfig.emoji}`;
+                previewTitle.innerText = `預約表圖片已產生 ${themeConfig.emoji}`;
             }
         }
 
         let calendarState = {};
+        let notePositionByMonth = {}; // 記錄各月份手動選擇的備註位置（auto / end / start / bottom / hidden）
+        let currentExportSize = 'tight'; // 匯出尺寸：'tight' (無留白) 或 'story' (IG 限動 9:16)
         let currentEditingDate = null; // 用於 restoreModal (整日)
         let currentSlotRef = null;     // 用於 slotActionModal (單一時段) {month, day, index}
         let pendingConfirmAction = null;
@@ -761,39 +865,126 @@
         let lastGeneratedBlob = null;
         let lastGeneratedFilename = '2027預約表.png';
 
-        // 儲存 2027 年預約狀態至瀏覽器
+        // 儲存 2027 年預約狀態與各月備註位置至瀏覽器
         function saveState() {
             try {
                 localStorage.setItem('booking2027_state', JSON.stringify(calendarState));
+                localStorage.setItem('booking2027_note_pos', JSON.stringify(notePositionByMonth));
             } catch (e) {
                 console.error("儲存失敗:", e);
             }
         }
 
-        // 載入 2027 年預約狀態
+        // 載入 2027 年預約狀態與各月備註位置
         function loadState() {
             try {
                 const saved = localStorage.getItem('booking2027_state');
                 if (saved) {
                     calendarState = JSON.parse(saved);
                 }
+                const savedNotePos = localStorage.getItem('booking2027_note_pos');
+                if (savedNotePos) {
+                    notePositionByMonth = JSON.parse(savedNotePos);
+                }
             } catch (e) {
                 console.error("讀取失敗:", e);
             }
         }
 
-        // 匯出 IG 限動 (9:16) 尺寸圖片並顯示預覽視窗
+        // 計算指定月份月初與月底的空白格數
+        function getMonthEmptyCells(monthIndex) {
+            const firstDay = new Date(year, monthIndex, 1);
+            const lastDay = new Date(year, monthIndex + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startEmpty = firstDay.getDay();
+            const totalCells = startEmpty + daysInMonth;
+            const endEmpty = (7 - (totalCells % 7)) % 7;
+            return { startEmpty, endEmpty, daysInMonth };
+        }
+
+        // 取得指定月份實際套用的備註位置（預設依空白格自動配置：月底空白優先 -> 月初空白 -> 下方）
+        function getEffectiveNotePosition(monthIndex) {
+            const { startEmpty, endEmpty } = getMonthEmptyCells(monthIndex);
+            const savedPref = notePositionByMonth[monthIndex];
+
+            if (savedPref === 'hidden' || savedPref === 'bottom') return savedPref;
+            if (savedPref === 'end' && endEmpty >= 2) return 'end';
+            if (savedPref === 'start' && startEmpty >= 2) return 'start';
+
+            // 自動判斷：優先放在 2 格以上的空白處，沒有足夠空白才放下方
+            if (endEmpty >= 2) return 'end';
+            if (startEmpty >= 2) return 'start';
+            return 'bottom';
+        }
+
+        // 更新預覽視窗中的尺寸與備註位置按鈕狀態
+        function renderExportControls() {
+            const monthIndex = parseInt(document.getElementById('monthSelector').value);
+            const { startEmpty, endEmpty } = getMonthEmptyCells(monthIndex);
+            const activePos = getEffectiveNotePosition(monthIndex);
+
+            document.getElementById('sizeBtnTight').classList.toggle('active', currentExportSize === 'tight');
+            document.getElementById('sizeBtnStory').classList.toggle('active', currentExportSize === 'story');
+
+            const group = document.getElementById('notePosBtnGroup');
+            group.innerHTML = '';
+
+            const options = [];
+            if (endEmpty >= 2) options.push({ key: 'end', label: '月底空白' });
+            if (startEmpty >= 2) options.push({ key: 'start', label: '月初空白' });
+            options.push({ key: 'bottom', label: '放下方' });
+            options.push({ key: 'hidden', label: '不顯示' });
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'export-option-btn' + (activePos === opt.key ? ' active' : '');
+                btn.innerText = opt.label;
+                btn.onclick = () => setMonthNotePosition(opt.key);
+                group.appendChild(btn);
+            });
+        }
+
+        // 切換匯出尺寸（無留白 / IG 限動）並即時重新產生圖片
+        async function setExportSize(sizeMode) {
+            if (currentExportSize === sizeMode) return;
+            currentExportSize = sizeMode;
+            renderExportControls();
+            await generateExportImage(true);
+        }
+
+        // 切換當月備註位置並即時重新產生圖片
+        async function setMonthNotePosition(posKey) {
+            const monthIndex = parseInt(document.getElementById('monthSelector').value);
+            notePositionByMonth[monthIndex] = posKey;
+            saveState();
+            renderCalendar();
+            renderExportControls();
+            await generateExportImage(true);
+        }
+
+        // 點擊「下載圖片」按鈕入口
         async function downloadCalendarImage() {
+            renderExportControls();
+            await generateExportImage(false);
+        }
+
+        // 產生匯出圖片（支援「無留白」與「IG 限動 9:16」）
+        async function generateExportImage(isUpdatingInsideModal) {
             const captureArea = document.getElementById('captureArea');
             const monthSelector = document.getElementById('monthSelector');
             const btn = document.getElementById('btnDownloadImg');
+            const previewImg = document.getElementById('generatedPreviewImg');
 
             const selectedMonthText = monthSelector.options[monthSelector.selectedIndex].text;
             const originalText = btn.innerText;
             const currentBgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim() || '#FDF6F7';
 
-            btn.innerText = '產生中...';
-            btn.disabled = true;
+            if (!isUpdatingInsideModal) {
+                btn.innerText = '產生中...';
+                btn.disabled = true;
+            } else {
+                previewImg.style.opacity = '0.5';
+            }
 
             try {
                 // 使用 onclone 在背景套用 540px 緊湊排版，手機畫面不會閃動
@@ -817,46 +1008,61 @@
                         clonedMonthText.innerText = selectedMonthText;
                         clonedArea.classList.add('ig-story-mode');
 
-                        // 必要時（例如 6 週或新增較多自訂時段導致過長）自動隱藏下方提示文字
-                        if (clonedArea.scrollHeight > 790) {
+                        if (currentExportSize === 'tight') {
+                            clonedArea.classList.add('tight-export-mode');
+                        } else if (clonedArea.scrollHeight > 790) {
+                            // IG 限動模式若高度偏長且備註在下方，自動隱藏底部提示字避免過擠
                             clonedArea.classList.add('hide-footer-on-capture');
                         }
                     }
                 });
 
-                // 合成到標準 IG 限動畫布（1080 x 1920，9:16 比例）
-                const storyW = 1080;
-                const storyH = 1920;
-                const storyCanvas = document.createElement('canvas');
-                storyCanvas.width = storyW;
-                storyCanvas.height = storyH;
+                let finalCanvas;
+                let sizeLabel;
 
-                const ctx = storyCanvas.getContext('2d');
-                ctx.fillStyle = currentBgColor; // 依當月主題背景色填滿整張限動
-                ctx.fillRect(0, 0, storyW, storyH);
+                if (currentExportSize === 'tight') {
+                    // 無留白模式：直接使用緊湊裁切好的畫布，上下完全不多加留白
+                    finalCanvas = rawCanvas;
+                    lastGeneratedFilename = `2027年${selectedMonthText}預約表_無留白.png`;
+                    sizeLabel = '無留白尺寸';
+                } else {
+                    // IG 限動模式：合成到標準 1080 x 1920（9:16 比例）
+                    const storyW = 1080;
+                    const storyH = 1920;
+                    const storyCanvas = document.createElement('canvas');
+                    storyCanvas.width = storyW;
+                    storyCanvas.height = storyH;
 
-                // 預留 IG 限動安全邊距（上下避開帳號欄與回覆欄，左右留白更美觀）
-                const safePaddingX = 36;
-                const safePaddingY = 150;
-                const maxDrawW = storyW - safePaddingX * 2;
-                const maxDrawH = storyH - safePaddingY * 2;
+                    const ctx = storyCanvas.getContext('2d');
+                    ctx.fillStyle = currentBgColor;
+                    ctx.fillRect(0, 0, storyW, storyH);
 
-                const ratio = Math.min(maxDrawW / rawCanvas.width, maxDrawH / rawCanvas.height);
-                const drawW = rawCanvas.width * ratio;
-                const drawH = rawCanvas.height * ratio;
-                const drawX = (storyW - drawW) / 2;
-                const drawY = (storyH - drawH) / 2;
+                    const safePaddingX = 36;
+                    const safePaddingY = 150;
+                    const maxDrawW = storyW - safePaddingX * 2;
+                    const maxDrawH = storyH - safePaddingY * 2;
 
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(rawCanvas, drawX, drawY, drawW, drawH);
+                    const ratio = Math.min(maxDrawW / rawCanvas.width, maxDrawH / rawCanvas.height);
+                    const drawW = rawCanvas.width * ratio;
+                    const drawH = rawCanvas.height * ratio;
+                    const drawX = (storyW - drawW) / 2;
+                    const drawY = (storyH - drawH) / 2;
 
-                lastGeneratedFilename = `2027年${selectedMonthText}預約表_IG限動.png`;
-                lastGeneratedDataUrl = storyCanvas.toDataURL('image/png');
-                lastGeneratedBlob = await new Promise(resolve => storyCanvas.toBlob(resolve, 'image/png'));
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(rawCanvas, drawX, drawY, drawW, drawH);
+
+                    finalCanvas = storyCanvas;
+                    lastGeneratedFilename = `2027年${selectedMonthText}預約表_IG限動.png`;
+                    sizeLabel = '9:16 限動尺寸';
+                }
+
+                lastGeneratedDataUrl = finalCanvas.toDataURL('image/png');
+                lastGeneratedBlob = await new Promise(resolve => finalCanvas.toBlob(resolve, 'image/png'));
 
                 // 顯示在預覽視窗中
-                document.getElementById('generatedPreviewImg').src = lastGeneratedDataUrl;
+                previewImg.src = lastGeneratedDataUrl;
+                previewImg.style.opacity = '1';
 
                 // 檢查手機是否支援原生「存入相簿／分享」功能
                 const actionRow = document.getElementById('previewActionRow');
@@ -865,23 +1071,28 @@
                     const testFile = new File([lastGeneratedBlob], lastGeneratedFilename, { type: 'image/png' });
                     if (navigator.canShare({ files: [testFile] })) {
                         actionRow.style.display = 'flex';
-                        tipText.innerHTML = '📱 已調整為 <strong>9:16 限動尺寸</strong>！請點「<strong>存入相簿</strong>」（選儲存影像），或直接<strong>長按圖片</strong>存到照片';
+                        tipText.innerHTML = `📱 目前為 <strong>${sizeLabel}</strong>！請點「<strong>存入相簿</strong>」（選儲存影像），或直接<strong>長按圖片</strong>存到照片`;
                     } else {
                         actionRow.style.display = 'none';
-                        tipText.innerHTML = '📱 已調整為 <strong>9:16 限動尺寸</strong>！請直接「<strong>長按下方圖片</strong>」選擇「儲存到照片」即可存入相簿';
+                        tipText.innerHTML = `📱 目前為 <strong>${sizeLabel}</strong>！請直接「<strong>長按下方圖片</strong>」選擇「儲存到照片」即可存入相簿`;
                     }
                 } else {
                     actionRow.style.display = 'none';
-                    tipText.innerHTML = '📱 已調整為 <strong>9:16 限動尺寸</strong>！請直接「<strong>長按下方圖片</strong>」選擇「儲存到照片」即可存入相簿';
+                    tipText.innerHTML = `📱 目前為 <strong>${sizeLabel}</strong>！請直接「<strong>長按下方圖片</strong>」選擇「儲存到照片」即可存入相簿`;
                 }
 
-                showModal('imagePreviewModal');
+                if (!isUpdatingInsideModal) {
+                    showModal('imagePreviewModal');
+                }
             } catch (err) {
                 console.error('匯出圖片失敗:', err);
+                previewImg.style.opacity = '1';
                 openConfirmModal("提示", "圖片產生失敗，請稍後再試一次。", false, null);
             } finally {
-                btn.innerText = originalText;
-                btn.disabled = false;
+                if (!isUpdatingInsideModal) {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
             }
         }
 
@@ -926,15 +1137,22 @@
             const grid = document.getElementById('calendarGrid');
             grid.innerHTML = '';
 
-            const firstDay = new Date(year, monthIndex, 1);
-            const lastDay = new Date(year, monthIndex + 1, 0);
-            const daysInMonth = lastDay.getDate();
-            const startDayOfWeek = firstDay.getDay();
+            const { startEmpty, endEmpty, daysInMonth } = getMonthEmptyCells(monthIndex);
+            const notePos = getEffectiveNotePosition(monthIndex);
 
-            for (let i = 0; i < startDayOfWeek; i++) {
-                const emptyCell = document.createElement('div');
-                emptyCell.className = 'day-cell empty';
-                grid.appendChild(emptyCell);
+            // 月初空白區：若備註設在月初且有 >= 2 格空白，則合併顯示備註文字
+            if (notePos === 'start' && startEmpty >= 2) {
+                const noteCell = document.createElement('div');
+                noteCell.className = 'grid-note-cell';
+                noteCell.style.gridColumn = `span ${startEmpty}`;
+                noteCell.innerHTML = '時間可微調<br>其他時間請官方LINE詢問';
+                grid.appendChild(noteCell);
+            } else {
+                for (let i = 0; i < startEmpty; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'day-cell empty';
+                    grid.appendChild(emptyCell);
+                }
             }
 
             for (let d = 1; d <= daysInMonth; d++) {
@@ -982,6 +1200,21 @@
                     });
                 }
                 grid.appendChild(cell);
+            }
+
+            // 月底空白區：若備註設在月底且有 >= 2 格空白，則合併顯示備註文字
+            if (notePos === 'end' && endEmpty >= 2) {
+                const noteCell = document.createElement('div');
+                noteCell.className = 'grid-note-cell';
+                noteCell.style.gridColumn = `span ${endEmpty}`;
+                noteCell.innerHTML = '時間可微調<br>其他時間請官方LINE詢問';
+                grid.appendChild(noteCell);
+            }
+
+            // 控制底部備註列顯示與否（僅在備註設於下方時顯示）
+            const footerNote = document.getElementById('footerNote');
+            if (footerNote) {
+                footerNote.classList.toggle('hidden', notePos !== 'bottom');
             }
         }
 
