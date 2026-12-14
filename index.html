@@ -107,6 +107,33 @@
             font-family: inherit;
         }
 
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-month-slots {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: background-color 0.25s, transform 0.12s;
+        }
+
+        .btn-month-slots:active {
+            transform: scale(0.96);
+        }
+
         .btn-export {
             display: inline-flex;
             align-items: center;
@@ -120,12 +147,45 @@
             font-weight: 700;
             cursor: pointer;
             font-family: inherit;
+            white-space: nowrap;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
             transition: background-color 0.25s, transform 0.12s;
         }
 
         .btn-export:active {
             transform: scale(0.96);
+        }
+
+        .month-slot-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 12px;
+            min-height: 34px;
+        }
+
+        .month-slot-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--banner-bg);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .month-slot-tag button {
+            border: none;
+            background: transparent;
+            color: var(--secondary-text);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 0 2px;
+            cursor: pointer;
+            line-height: 1;
         }
 
         /* 匯出圖片範圍容器 */
@@ -449,6 +509,22 @@
         }
 
         @media (max-width: 390px) {
+            .toolbar {
+                padding: 7px 8px;
+                gap: 4px;
+            }
+            select#monthSelector {
+                padding: 4px 4px;
+                font-size: 15px;
+            }
+            .btn-month-slots {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+            .btn-export {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
             .day-cell {
                 min-height: 82px;
             }
@@ -858,14 +934,17 @@
             <select id="monthSelector" onchange="onMonthSelectChange()"></select>
             <button type="button" class="nav-arrow" onclick="changeMonth(1, 'left')" aria-label="下個月">›</button>
         </div>
-        <button type="button" class="btn-export" onclick="openExportPreview()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            下載圖片
-        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn-month-slots" onclick="openMonthSlotsModal()">整月時段</button>
+            <button type="button" class="btn-export" onclick="openExportPreview()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                下載圖片
+            </button>
+        </div>
     </div>
 
     <!-- 可匯出成圖片的月曆範圍 -->
@@ -916,11 +995,7 @@
 
         <div class="divider-label">編輯 / 恢復預約時段</div>
 
-        <div class="slot-checkbox-row" id="defaultSlotCheckboxes">
-            <label class="slot-check-pill"><input type="checkbox" value="9:30"> 9:30</label>
-            <label class="slot-check-pill"><input type="checkbox" value="13:00"> 13:00</label>
-            <label class="slot-check-pill"><input type="checkbox" value="18:30"> 18:30</label>
-        </div>
+        <div class="slot-checkbox-row" id="defaultSlotCheckboxes"></div>
 
         <div class="custom-slot-row">
             <input type="text" id="customSlotInput" class="custom-slot-input" placeholder="自訂時間 (例 15:30)">
@@ -1005,11 +1080,38 @@
     </div>
 </div>
 
+<!-- 4. 整月預設時段設定彈窗 -->
+<div class="modal-overlay" id="monthSlotsModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="monthSlotsModalTitle">整月預設時段</h3>
+            <button type="button" class="modal-close-x" onclick="closeMonthSlotsModal()">✕</button>
+        </div>
+
+        <div class="month-slot-tags" id="monthDefaultSlotTags"></div>
+
+        <div class="custom-slot-row">
+            <input type="text" id="monthCustomSlotInput" class="custom-slot-input" placeholder="新增時段 (例 10:00)">
+            <button type="button" class="btn btn-secondary" style="padding:7px 12px;" onclick="addMonthDefaultSlot()">加入</button>
+        </div>
+
+        <div class="save-tip-text" style="text-align:left; line-height:1.45; margin-bottom:10px;">
+            套用後，本月所有預約日都會更新為以上時段（已設定休／進修／滿／圖示的日期會自動保留）。
+        </div>
+
+        <div class="modal-btn-row">
+            <button type="button" class="btn btn-secondary" onclick="closeMonthSlotsModal()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="applyMonthDefaultSlots()">套用至整個月</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const YEAR = 2027;
     const defaultSlots = ["9:30", "13:00", "18:30"];
     const STORAGE_KEY = "booking2027_cute_v3";
     const NOTE_POS_STORAGE_KEY = "booking2027_notepos_v3";
+    const MONTH_SLOTS_STORAGE_KEY = "booking2027_monthslots_v1";
 
     // 2027 台灣國定假日（月-日，月從 0 起算）
     const holidays2027 = new Set([
@@ -1276,38 +1378,39 @@
     }
 
     let calendarState = {};
-    let monthNotePositions = {}; // 記錄每月備註位置 ('auto' | 'end' | 'start' | 'bottom' | 'hide')
+    let monthNotePositions = {};
+    let monthDefaultSlots = {};
+    let tempMonthSlots = [];
     let currentEditingDate = null;
     let currentEditingSlot = null;
 
-    // 匯出與裁切暫存狀態
-    let rawExportCanvas = null;
-    let currentImageDataUrl = "";
-    let preparedShareFile = null;
+    // 裁切框狀態（相對於預覽圖顯示尺寸的 px）
     let cropRect = { x: 0, y: 0, w: 0, h: 0 };
+    let baseCaptureDataUrl = "";
+    let currentExportDataUrl = "";
 
     window.onload = function () {
         loadState();
-
         const selector = document.getElementById('monthSelector');
         const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+
         months.forEach((m, index) => {
             const option = document.createElement('option');
-            option.value = index;
-            option.text = `2027年 ${m}`;
+            option.value = String(index);
+            option.text = `${YEAR}年 ${m}`;
             selector.add(option);
         });
 
-        selector.value = "0";
         renderCalendar();
         initSwipeNavigation();
-        initCropInteraction();
+        initCropInteractions();
     };
 
     function saveState() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(calendarState));
             localStorage.setItem(NOTE_POS_STORAGE_KEY, JSON.stringify(monthNotePositions));
+            localStorage.setItem(MONTH_SLOTS_STORAGE_KEY, JSON.stringify(monthDefaultSlots));
         } catch (e) {
             console.warn("Storage unavailable", e);
         }
@@ -1319,10 +1422,20 @@
             if (saved) calendarState = JSON.parse(saved) || {};
             const savedPos = localStorage.getItem(NOTE_POS_STORAGE_KEY);
             if (savedPos) monthNotePositions = JSON.parse(savedPos) || {};
+            const savedMonthSlots = localStorage.getItem(MONTH_SLOTS_STORAGE_KEY);
+            if (savedMonthSlots) monthDefaultSlots = JSON.parse(savedMonthSlots) || {};
         } catch (e) {
             calendarState = {};
             monthNotePositions = {};
+            monthDefaultSlots = {};
         }
+    }
+
+    function getMonthDefaultSlots(monthIndex) {
+        if (Array.isArray(monthDefaultSlots[monthIndex])) {
+            return [...monthDefaultSlots[monthIndex]];
+        }
+        return [...defaultSlots];
     }
 
     // 依月份自動切換季節色彩（1-5草莓粉 / 6-9寶寶藍 / 10-12楓葉色）
@@ -1398,9 +1511,8 @@
         root.style.setProperty('--deleted-bg', theme.deletedBg);
         root.style.setProperty('--deleted-text', theme.deletedText);
 
-        // 更新橫幅純數字標題與韓系軟萌季節插畫（無英文）
         const mm = String(monthIndex + 1).padStart(2, '0');
-        document.getElementById('bannerTitle').innerText = `2027.${mm} 預約表`;
+        document.getElementById('bannerTitle').innerText = `${YEAR}.${mm} 預約表`;
 
         const bannerArt = getMonthCuteBanner(monthIndex, theme);
         document.getElementById('bannerLeftDeco').innerHTML = bannerArt.left;
@@ -1426,7 +1538,6 @@
         renderCalendar(animDirection);
     }
 
-    // 左右滑動切換月份（避開彈窗與裁切操作）
     function initSwipeNavigation() {
         const area = document.getElementById('captureArea');
         let startX = 0;
@@ -1464,7 +1575,6 @@
         });
     }
 
-    // 決定該月份備註最佳顯示位置
     function resolveNotePlacement(monthIndex, startEmptyCount, endEmptyCount) {
         const pref = monthNotePositions[monthIndex] || 'auto';
         if (pref === 'hide') return 'hide';
@@ -1531,12 +1641,15 @@
             if (!dayState) {
                 dayState = {
                     type: 'slots',
-                    data: defaultSlots.map(t => ({ time: t, deleted: false }))
+                    data: getMonthDefaultSlots(monthIndex).map(t => ({ time: t, deleted: false }))
                 };
             }
 
             const dateNum = document.createElement('div');
-            dateNum.className = 'date-number' + (isHolidayDate(monthIndex, d, dayOfWeek) ? ' holiday' : '');
+            dateNum.className = 'date-number';
+            if (isHolidayDate(monthIndex, d, dayOfWeek)) {
+                dateNum.classList.add('holiday');
+            }
             dateNum.innerText = d;
             dateNum.onclick = (e) => {
                 e.stopPropagation();
@@ -1605,65 +1718,80 @@
         }
     }
 
-    // ================= 1. 日期狀態設定彈窗（休 / 進修 / 滿 / 飛機 / 2月紅包） =================
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function sortTimeStrings(arr) {
+        arr.sort((a, b) => {
+            const pa = a.split(':').map(Number);
+            const pb = b.split(':').map(Number);
+            if (!isNaN(pa[0]) && !isNaN(pb[0])) {
+                return (pa[0] * 60 + (pa[1] || 0)) - (pb[0] * 60 + (pb[1] || 0));
+            }
+            return a.localeCompare(b);
+        });
+    }
+
+    // ================= 1. 點擊日期：狀態與時段設定彈窗 =================
     function openDayStatusModal(month, day) {
         currentEditingDate = { month, day };
         document.getElementById('dayModalTitle').innerText = `${month + 1}月${day}日 設定`;
 
         const choicesGrid = document.getElementById('statusChoicesGrid');
-        choicesGrid.innerHTML = '';
-
-        // 2月多一個「紅包袋」選項（不顯示重複文字與圖示名稱）
         const isFeb = (month === 1);
-        choicesGrid.className = isFeb ? 'status-choices-grid three-cols' : 'status-choices-grid';
+        choicesGrid.className = 'status-choices-grid' + (isFeb ? ' three-cols' : '');
 
-        const options = [
-            { type: 'rest', cls: 'choice-rest', html: `<span class="choice-text-rest">休</span>` },
-            { type: 'study', cls: 'choice-study', html: `<span class="choice-text-study">進修</span>` },
-            { type: 'full', cls: 'choice-full', html: `<span class="choice-text-full">滿</span>` },
-            { type: 'plane', cls: 'choice-plane', html: CUTE_SVGS.plane }
-        ];
+        let choicesHtml = `
+            <button type="button" class="status-choice-btn choice-rest" onclick="setDayStatus('rest')">
+                <span class="choice-text-rest">休</span>
+            </button>
+            <button type="button" class="status-choice-btn choice-study" onclick="setDayStatus('study')">
+                <span class="choice-text-study">進修</span>
+            </button>
+            <button type="button" class="status-choice-btn choice-full" onclick="setDayStatus('full')">
+                <span class="choice-text-full">滿</span>
+            </button>
+            <button type="button" class="status-choice-btn choice-plane" onclick="setDayStatus('plane')">
+                ${CUTE_SVGS.plane}
+            </button>
+        `;
 
         if (isFeb) {
-            options.push({ type: 'redpacket', cls: 'choice-redpacket', html: CUTE_SVGS.redpacket });
+            choicesHtml += `
+                <button type="button" class="status-choice-btn choice-redpacket" onclick="setDayStatus('redpacket')">
+                    ${CUTE_SVGS.redpacket}
+                </button>
+            `;
         }
+        choicesGrid.innerHTML = choicesHtml;
 
-        options.forEach(opt => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `status-choice-btn ${opt.cls}`;
-            btn.innerHTML = opt.html;
-            btn.onclick = () => {
-                const dateKey = `${month}-${day}`;
-                calendarState[dateKey] = { type: opt.type };
-                saveState();
-                closeDayStatusModal();
-                renderCalendar();
-            };
-            choicesGrid.appendChild(btn);
-        });
-
-        // 動態建立當日時段勾選列表（包含預設時段與當日既有自訂時段）
+        // 動態建立當日時段勾選列表（包含該月預設時段與當日既有自訂時段）
         const dateKey = `${month}-${day}`;
         const dayState = calendarState[dateKey];
+        const monthBaseSlots = getMonthDefaultSlots(month);
         const activeTimes = (dayState && dayState.type === 'slots')
             ? dayState.data.map(s => s.time)
-            : [...defaultSlots];
+            : [...monthBaseSlots];
 
-        const allCheckTimes = [...defaultSlots];
+        const allCheckTimes = [...monthBaseSlots];
         activeTimes.forEach(t => {
             if (!allCheckTimes.includes(t)) allCheckTimes.push(t);
         });
         sortTimeStrings(allCheckTimes);
 
-        const boxContainer = document.getElementById('defaultSlotCheckboxes');
-        boxContainer.innerHTML = '';
+        const checkboxWrap = document.getElementById('defaultSlotCheckboxes');
+        checkboxWrap.innerHTML = '';
         allCheckTimes.forEach(t => {
+            const checkedAttr = activeTimes.includes(t) ? 'checked' : '';
             const label = document.createElement('label');
             label.className = 'slot-check-pill';
-            const checkedAttr = activeTimes.includes(t) ? 'checked' : '';
             label.innerHTML = `<input type="checkbox" value="${escapeHtml(t)}" ${checkedAttr}> ${escapeHtml(t)}`;
-            boxContainer.appendChild(label);
+            checkboxWrap.appendChild(label);
         });
 
         document.getElementById('customSlotInput').value = '';
@@ -1674,13 +1802,22 @@
         document.getElementById('dayStatusModal').classList.remove('active');
     }
 
+    function setDayStatus(statusType) {
+        if (!currentEditingDate) return;
+        const dateKey = `${currentEditingDate.month}-${currentEditingDate.day}`;
+        calendarState[dateKey] = { type: statusType };
+        saveState();
+        closeDayStatusModal();
+        renderCalendar();
+    }
+
     function addCustomCheckboxSlot() {
         const input = document.getElementById('customSlotInput');
         const rawVal = input.value.trim().replace(/：/g, ':');
         if (!rawVal) return;
 
-        const container = document.getElementById('defaultSlotCheckboxes');
-        const existingInputs = Array.from(container.querySelectorAll('input[type="checkbox"]'));
+        const checkboxWrap = document.getElementById('defaultSlotCheckboxes');
+        const existingInputs = Array.from(checkboxWrap.querySelectorAll('input[type="checkbox"]'));
         const found = existingInputs.find(cb => cb.value === rawVal);
 
         if (found) {
@@ -1689,33 +1826,32 @@
             const label = document.createElement('label');
             label.className = 'slot-check-pill';
             label.innerHTML = `<input type="checkbox" value="${escapeHtml(rawVal)}" checked> ${escapeHtml(rawVal)}`;
-            container.appendChild(label);
+            checkboxWrap.appendChild(label);
         }
         input.value = '';
     }
 
     function applyDaySlots() {
         if (!currentEditingDate) return;
-        const { month, day } = currentEditingDate;
-        const dateKey = `${month}-${day}`;
+        const dateKey = `${currentEditingDate.month}-${currentEditingDate.day}`;
+        const prevState = calendarState[dateKey];
+        const prevSlots = (prevState && prevState.type === 'slots') ? prevState.data : [];
 
-        const checkboxes = document.querySelectorAll('#defaultSlotCheckboxes input[type="checkbox"]:checked');
-        const selectedTimes = Array.from(checkboxes).map(cb => cb.value);
-
-        // 若全不勾選則直接清空為無時段，或保留舊劃掉狀態
-        const oldData = (calendarState[dateKey] && calendarState[dateKey].type === 'slots')
-            ? calendarState[dateKey].data
-            : [];
-
-        const newSlots = selectedTimes.map(timeStr => {
-            const prev = oldData.find(s => s.time === timeStr);
-            return { time: timeStr, deleted: prev ? prev.deleted : false };
+        const checkedBoxes = document.querySelectorAll('#defaultSlotCheckboxes input[type="checkbox"]:checked');
+        const selectedTimes = [];
+        checkedBoxes.forEach(cb => {
+            if (!selectedTimes.includes(cb.value)) {
+                selectedTimes.push(cb.value);
+            }
         });
+        sortTimeStrings(selectedTimes);
 
-        sortSlotsForDay(newSlots);
         calendarState[dateKey] = {
             type: 'slots',
-            data: newSlots
+            data: selectedTimes.map(t => {
+                const oldItem = prevSlots.find(s => s.time === t);
+                return { time: t, deleted: oldItem ? oldItem.deleted : false };
+            })
         };
 
         saveState();
@@ -1729,7 +1865,7 @@
         if (!calendarState[dateKey]) {
             calendarState[dateKey] = {
                 type: 'slots',
-                data: defaultSlots.map(t => ({ time: t, deleted: false }))
+                data: getMonthDefaultSlots(month).map(t => ({ time: t, deleted: false }))
             };
         }
 
@@ -1741,7 +1877,7 @@
         document.getElementById('editSlotInput').value = slot.time;
 
         const strikeBtn = document.getElementById('toggleStrikeBtn');
-        strikeBtn.innerText = slot.deleted ? '取消劃掉 (恢復可約)' : '劃掉 (已約滿)';
+        strikeBtn.innerText = slot.deleted ? '恢復可預約' : '劃掉 (已約滿)';
 
         document.getElementById('slotActionModal').classList.add('active');
     }
@@ -1753,154 +1889,96 @@
     function actionSaveEdit() {
         if (!currentEditingSlot) return;
         const { month, day, slotIndex } = currentEditingSlot;
-        const dateKey = `${month}-${day}`;
         const newTime = document.getElementById('editSlotInput').value.trim().replace(/：/g, ':');
         if (!newTime) return;
 
-        const dayState = calendarState[dateKey];
-        if (dayState && dayState.type === 'slots' && dayState.data[slotIndex]) {
-            dayState.data[slotIndex].time = newTime;
-            sortSlotsForDay(dayState.data);
-            saveState();
-            renderCalendar();
+        const dateKey = `${month}-${day}`;
+        const slot = calendarState[dateKey].data[slotIndex];
+        if (slot) {
+            slot.time = newTime;
         }
+        saveState();
         closeSlotActionModal();
+        renderCalendar();
     }
 
     function actionRemoveSlot() {
         if (!currentEditingSlot) return;
         const { month, day, slotIndex } = currentEditingSlot;
         const dateKey = `${month}-${day}`;
-
-        const dayState = calendarState[dateKey];
-        if (dayState && dayState.type === 'slots') {
-            dayState.data.splice(slotIndex, 1);
-            saveState();
-            renderCalendar();
-        }
+        calendarState[dateKey].data.splice(slotIndex, 1);
+        saveState();
         closeSlotActionModal();
+        renderCalendar();
     }
 
     function actionToggleDelete() {
         if (!currentEditingSlot) return;
         const { month, day, slotIndex } = currentEditingSlot;
         const dateKey = `${month}-${day}`;
-
-        const dayState = calendarState[dateKey];
-        if (dayState && dayState.type === 'slots' && dayState.data[slotIndex]) {
-            dayState.data[slotIndex].deleted = !dayState.data[slotIndex].deleted;
-            saveState();
-            renderCalendar();
+        const slot = calendarState[dateKey].data[slotIndex];
+        if (slot) {
+            slot.deleted = !slot.deleted;
         }
+        saveState();
         closeSlotActionModal();
+        renderCalendar();
     }
 
-    function timeToMinutes(t) {
-        const parts = String(t).split(':');
-        if (parts.length !== 2) return 9999;
-        const h = parseInt(parts[0], 10);
-        const m = parseInt(parts[1], 10);
-        if (isNaN(h) || isNaN(m)) return 9999;
-        return h * 60 + m;
-    }
-
-    function sortSlotsForDay(slots) {
-        slots.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-    }
-
-    function sortTimeStrings(arr) {
-        arr.sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
-    }
-
-    function escapeHtml(str) {
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-    }
-
-    // ================= 3. 匯出圖片、備註位置調整、拖曳裁切與存入相簿 =================
+    // ================= 3. 匯出圖片預覽、拖曳裁切與存入相簿 =================
     function openExportPreview() {
         const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
-        const currentPref = monthNotePositions[monthIndex] || 'auto';
-
-        document.querySelectorAll('#notePosBtns .pos-chip').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.pos === currentPref);
-        });
+        const currentPos = monthNotePositions[monthIndex] || 'auto';
+        updateNotePosChips(currentPos);
 
         document.getElementById('exportPreviewModal').classList.add('active');
-        setTimeout(() => {
-            captureCalendarCanvas();
-        }, 60);
+        captureCalendarCanvas();
     }
 
     function closeExportPreview() {
         document.getElementById('exportPreviewModal').classList.remove('active');
     }
 
+    function updateNotePosChips(activePos) {
+        document.querySelectorAll('#notePosBtns .pos-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.pos === activePos);
+        });
+    }
+
     function setMonthNotePos(pos) {
         const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
         monthNotePositions[monthIndex] = pos;
         saveState();
-
-        document.querySelectorAll('#notePosBtns .pos-chip').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.pos === pos);
-        });
-
+        updateNotePosChips(pos);
         renderCalendar();
-        setTimeout(() => {
-            captureCalendarCanvas();
-        }, 60);
+        captureCalendarCanvas();
     }
 
-    async function captureCalendarCanvas() {
-        const captureEl = document.getElementById('captureArea');
-        const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim() || '#FDF4F6';
+    function captureCalendarCanvas() {
+        const target = document.getElementById('captureArea');
+        const imgEl = document.getElementById('exportPreviewImg');
 
-        try {
-            const canvas = await html2canvas(captureEl, {
-                scale: 2.5,
-                useCORS: true,
-                backgroundColor: bgColor,
-                logging: false
-            });
-
-            rawExportCanvas = canvas;
-            currentImageDataUrl = canvas.toDataURL('image/png');
-
-            const imgEl = document.getElementById('exportPreviewImg');
+        html2canvas(target, {
+            scale: 2.5,
+            useCORS: true,
+            backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim()
+        }).then(canvas => {
+            baseCaptureDataUrl = canvas.toDataURL('image/png');
+            currentExportDataUrl = baseCaptureDataUrl;
             imgEl.onload = () => {
-                resetCropBoxToFullImage();
+                initCropBox();
             };
-            imgEl.src = currentImageDataUrl;
-
-            await prepareShareFileFromCanvas(canvas);
-        } catch (err) {
-            console.error("Canvas capture failed:", err);
-        }
-    }
-
-    function prepareShareFileFromCanvas(canvas) {
-        return new Promise((resolve) => {
-            const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
-            const mm = String(monthIndex + 1).padStart(2, '0');
-            const filename = `2027_${mm}_預約表.png`;
-
-            canvas.toBlob((blob) => {
-                if (blob) {
-                    preparedShareFile = new File([blob], filename, { type: 'image/png' });
-                }
-                resolve();
-            }, 'image/png');
+            imgEl.src = baseCaptureDataUrl;
+        }).catch(err => {
+            console.error("Export failed:", err);
         });
     }
 
-    function resetCropBoxToFullImage() {
+    function initCropBox() {
         const imgEl = document.getElementById('exportPreviewImg');
         const w = imgEl.clientWidth;
         const h = imgEl.clientHeight;
-        cropRect = { x: 0, y: 0, w: w, h: h };
+        cropRect = { x: 0, y: 0, w, h };
         updateCropBoxDOM();
     }
 
@@ -1912,14 +1990,14 @@
         box.style.height = `${cropRect.h}px`;
     }
 
-    function initCropInteraction() {
-        const cropBox = document.getElementById('cropBox');
+    function initCropInteractions() {
+        const box = document.getElementById('cropBox');
         const imgEl = document.getElementById('exportPreviewImg');
-        let dragMode = null; // 'move' 或 handle 方向 ('nw','n','ne','e','se','s','sw','w')
-        let startPt = { x: 0, y: 0 };
+        let dragMode = null;
+        let startPointer = { x: 0, y: 0 };
         let startRect = { x: 0, y: 0, w: 0, h: 0 };
 
-        function getClientXY(e) {
+        function getPointerPos(e) {
             if (e.touches && e.touches.length > 0) {
                 return { x: e.touches[0].clientX, y: e.touches[0].clientY };
             }
@@ -1927,29 +2005,28 @@
         }
 
         function onDown(e) {
-            const target = e.target;
-            if (target.classList.contains('crop-handle')) {
-                dragMode = target.dataset.dir;
-            } else if (target === cropBox) {
+            const handle = e.target.closest('.crop-handle');
+            if (handle) {
+                dragMode = handle.dataset.dir;
+            } else if (e.target === box) {
                 dragMode = 'move';
             } else {
                 return;
             }
             e.preventDefault();
-            e.stopPropagation();
-            startPt = getClientXY(e);
+            startPointer = getPointerPos(e);
             startRect = { ...cropRect };
         }
 
         function onMove(e) {
             if (!dragMode) return;
             e.preventDefault();
-            const pt = getClientXY(e);
-            const dx = pt.x - startPt.x;
-            const dy = pt.y - startPt.y;
+            const pt = getPointerPos(e);
+            const dx = pt.x - startPointer.x;
+            const dy = pt.y - startPointer.y;
             const maxW = imgEl.clientWidth;
             const maxH = imgEl.clientHeight;
-            const minSize = 44;
+            const minSize = 48;
 
             let { x, y, w, h } = startRect;
 
@@ -1957,23 +2034,21 @@
                 x = Math.max(0, Math.min(maxW - w, x + dx));
                 y = Math.max(0, Math.min(maxH - h, y + dy));
             } else {
-                if (dragMode.includes('e')) {
-                    w = Math.max(minSize, Math.min(maxW - x, startRect.w + dx));
-                }
-                if (dragMode.includes('s')) {
-                    h = Math.max(minSize, Math.min(maxH - y, startRect.h + dy));
-                }
                 if (dragMode.includes('w')) {
-                    const maxLeft = startRect.x + startRect.w - minSize;
-                    const newX = Math.max(0, Math.min(maxLeft, startRect.x + dx));
+                    const newX = Math.max(0, Math.min(startRect.x + startRect.w - minSize, startRect.x + dx));
                     w = startRect.w + (startRect.x - newX);
                     x = newX;
                 }
+                if (dragMode.includes('e')) {
+                    w = Math.max(minSize, Math.min(maxW - startRect.x, startRect.w + dx));
+                }
                 if (dragMode.includes('n')) {
-                    const maxTop = startRect.y + startRect.h - minSize;
-                    const newY = Math.max(0, Math.min(maxTop, startRect.y + dy));
+                    const newY = Math.max(0, Math.min(startRect.y + startRect.h - minSize, startRect.y + dy));
                     h = startRect.h + (startRect.y - newY);
                     y = newY;
+                }
+                if (dragMode.includes('s')) {
+                    h = Math.max(minSize, Math.min(maxH - startRect.y, startRect.h + dy));
                 }
             }
 
@@ -1985,72 +2060,192 @@
             dragMode = null;
         }
 
-        cropBox.addEventListener('mousedown', onDown);
-        cropBox.addEventListener('touchstart', onDown, { passive: false });
+        box.addEventListener('mousedown', onDown);
         window.addEventListener('mousemove', onMove);
-        window.addEventListener('touchmove', onMove, { passive: false });
         window.addEventListener('mouseup', onUp);
+
+        box.addEventListener('touchstart', onDown, { passive: false });
+        window.addEventListener('touchmove', onMove, { passive: false });
         window.addEventListener('touchend', onUp);
     }
 
-    async function applyCropSelection() {
-        if (!rawExportCanvas) return;
+    function applyCropSelection() {
         const imgEl = document.getElementById('exportPreviewImg');
         const dispW = imgEl.clientWidth;
         const dispH = imgEl.clientHeight;
-        if (!dispW || !dispH) return;
+        if (!dispW || !dispH || !baseCaptureDataUrl) return;
 
-        const scaleX = rawExportCanvas.width / dispW;
-        const scaleY = rawExportCanvas.height / dispH;
+        const sourceImg = new Image();
+        sourceImg.onload = () => {
+            const scaleX = sourceImg.naturalWidth / dispW;
+            const scaleY = sourceImg.naturalHeight / dispH;
 
-        const sx = Math.round(cropRect.x * scaleX);
-        const sy = Math.round(cropRect.y * scaleY);
-        const sw = Math.max(10, Math.round(cropRect.w * scaleX));
-        const sh = Math.max(10, Math.round(cropRect.h * scaleY));
+            const sx = Math.round(cropRect.x * scaleX);
+            const sy = Math.round(cropRect.y * scaleY);
+            const sw = Math.max(1, Math.round(cropRect.w * scaleX));
+            const sh = Math.max(1, Math.round(cropRect.h * scaleY));
 
-        const croppedCanvas = document.createElement('canvas');
-        croppedCanvas.width = sw;
-        croppedCanvas.height = sh;
-        const ctx = croppedCanvas.getContext('2d');
-        ctx.drawImage(rawExportCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = sw;
+            offCanvas.height = sh;
+            const ctx = offCanvas.getContext('2d');
+            ctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
 
-        rawExportCanvas = croppedCanvas;
-        currentImageDataUrl = croppedCanvas.toDataURL('image/png');
-        imgEl.onload = () => {
-            resetCropBoxToFullImage();
+            currentExportDataUrl = offCanvas.toDataURL('image/png');
+            baseCaptureDataUrl = currentExportDataUrl;
+            imgEl.onload = () => {
+                initCropBox();
+            };
+            imgEl.src = currentExportDataUrl;
         };
-        imgEl.src = currentImageDataUrl;
-
-        await prepareShareFileFromCanvas(croppedCanvas);
+        sourceImg.src = baseCaptureDataUrl;
     }
 
     async function saveImageToAlbum() {
-        // 優先呼叫 iOS / Android 原生分享面板（點「儲存影像」即可直接進相簿，不存檔案夾）
-        if (preparedShareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [preparedShareFile] })) {
-            try {
+        const imgEl = document.getElementById('exportPreviewImg');
+        const dispW = imgEl.clientWidth;
+        const dispH = imgEl.clientHeight;
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        const mm = String(monthIndex + 1).padStart(2, '0');
+        const fileName = `${YEAR}_${mm}_預約表.png`;
+
+        // 若使用者有調整裁切框，存入前先自動套用裁切
+        const hasCropped = dispW > 0 && dispH > 0 && (
+            Math.abs(cropRect.x) > 1 ||
+            Math.abs(cropRect.y) > 1 ||
+            Math.abs(cropRect.w - dispW) > 2 ||
+            Math.abs(cropRect.h - dispH) > 2
+        );
+
+        const getFinalDataUrl = () => new Promise((resolve) => {
+            if (!hasCropped) {
+                resolve(currentExportDataUrl);
+                return;
+            }
+            const sourceImg = new Image();
+            sourceImg.onload = () => {
+                const scaleX = sourceImg.naturalWidth / dispW;
+                const scaleY = sourceImg.naturalHeight / dispH;
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = Math.max(1, Math.round(cropRect.w * scaleX));
+                offCanvas.height = Math.max(1, Math.round(cropRect.h * scaleY));
+                const ctx = offCanvas.getContext('2d');
+                ctx.drawImage(
+                    sourceImg,
+                    Math.round(cropRect.x * scaleX),
+                    Math.round(cropRect.y * scaleY),
+                    offCanvas.width,
+                    offCanvas.height,
+                    0, 0,
+                    offCanvas.width,
+                    offCanvas.height
+                );
+                resolve(offCanvas.toDataURL('image/png'));
+            };
+            sourceImg.src = baseCaptureDataUrl;
+        });
+
+        try {
+            const finalDataUrl = await getFinalDataUrl();
+            const res = await fetch(finalDataUrl);
+            const blob = await res.blob();
+            const file = new File([blob], fileName, { type: 'image/png' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
-                    files: [preparedShareFile]
+                    files: [file],
+                    title: `${YEAR}.${mm} 預約表`
                 });
                 closeExportPreview();
                 return;
-            } catch (err) {
-                if (err && err.name === 'AbortError') {
-                    // 使用者取消分享視窗
-                    return;
-                }
             }
+
+            const link = document.createElement('a');
+            link.href = finalDataUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            closeExportPreview();
+        } catch (err) {
+            if (err && err.name !== 'AbortError') {
+                console.warn('Save/Share fallback:', err);
+            }
+            closeExportPreview();
+        }
+    }
+
+    // ================= 4. 整月預設時段設定彈窗 =================
+    function openMonthSlotsModal() {
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        document.getElementById('monthSlotsModalTitle').innerText = `${YEAR}年${monthIndex + 1}月 預設時段`;
+        tempMonthSlots = getMonthDefaultSlots(monthIndex);
+        renderMonthDefaultSlotTags();
+        document.getElementById('monthCustomSlotInput').value = '';
+        document.getElementById('monthSlotsModal').classList.add('active');
+    }
+
+    function closeMonthSlotsModal() {
+        document.getElementById('monthSlotsModal').classList.remove('active');
+    }
+
+    function renderMonthDefaultSlotTags() {
+        const wrap = document.getElementById('monthDefaultSlotTags');
+        wrap.innerHTML = '';
+        if (tempMonthSlots.length === 0) {
+            wrap.innerHTML = `<span style="font-size:12px; color:var(--secondary-text);">尚未設定時段，請在下方新增</span>`;
+            return;
+        }
+        tempMonthSlots.forEach((timeStr, idx) => {
+            const tag = document.createElement('div');
+            tag.className = 'month-slot-tag';
+            tag.innerHTML = `<span>${escapeHtml(timeStr)}</span><button type="button" onclick="removeMonthDefaultSlot(${idx})" aria-label="移除時段">✕</button>`;
+            wrap.appendChild(tag);
+        });
+    }
+
+    function removeMonthDefaultSlot(idx) {
+        tempMonthSlots.splice(idx, 1);
+        renderMonthDefaultSlotTags();
+    }
+
+    function addMonthDefaultSlot() {
+        const input = document.getElementById('monthCustomSlotInput');
+        const rawVal = input.value.trim().replace(/：/g, ':');
+        if (!rawVal) return;
+
+        if (!tempMonthSlots.includes(rawVal)) {
+            tempMonthSlots.push(rawVal);
+            sortTimeStrings(tempMonthSlots);
+            renderMonthDefaultSlotTags();
+        }
+        input.value = '';
+    }
+
+    function applyMonthDefaultSlots() {
+        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
+        monthDefaultSlots[monthIndex] = [...tempMonthSlots];
+
+        const daysInMonth = new Date(YEAR, monthIndex + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateKey = `${monthIndex}-${d}`;
+            const dayState = calendarState[dateKey];
+            if (dayState && dayState.type !== 'slots') {
+                continue;
+            }
+            const oldData = (dayState && dayState.type === 'slots') ? dayState.data : [];
+            calendarState[dateKey] = {
+                type: 'slots',
+                data: tempMonthSlots.map(t => {
+                    const prev = oldData.find(s => s.time === t);
+                    return { time: t, deleted: prev ? prev.deleted : false };
+                })
+            };
         }
 
-        // 桌機或無原生分享 API 時的備援方式
-        const monthIndex = parseInt(document.getElementById('monthSelector').value, 10);
-        const mm = String(monthIndex + 1).padStart(2, '0');
-        const link = document.createElement('a');
-        link.href = currentImageDataUrl;
-        link.download = `2027_${mm}_預約表.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        closeExportPreview();
+        saveState();
+        closeMonthSlotsModal();
+        renderCalendar();
     }
 
     // 點擊遮罩空白處關閉視窗
@@ -2060,6 +2255,7 @@
                 closeDayStatusModal();
                 closeSlotActionModal();
                 closeExportPreview();
+                closeMonthSlotsModal();
             }
         });
     });
